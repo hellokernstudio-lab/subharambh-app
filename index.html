@@ -559,17 +559,44 @@
       </div>
 
       <!-- Built-in Royal E-Invite Card Preview -->
-      <div id="builtInCardBox" class="invite-preview">
-        <p style="font-size:11px; letter-spacing:2px; color:#FAD98B; font-weight:800;">॥ श्री गणेशाय नमः ॥</p>
-        <p style="font-size:11px; margin-top:6px; opacity:0.9;">Together with their families</p>
-        <h2 style="font-size:24px; margin:6px 0; color:#FAD98B;" id="inviteCoupleNames">Riya & Kabir</h2>
-        <p style="font-size:12px; opacity:0.95;" id="inviteCustomMsgPreview">Cordially invite you to celebrate their wedding</p>
-        <div style="margin:12px auto; padding:9px; border-top:1px solid rgba(229,154,36,0.5); border-bottom:1px solid rgba(229,154,36,0.5);">
-          <strong style="font-size:13px; color:#FFFFFF;" id="inviteDateText">12 February 2027</strong>
-          <p style="font-size:11px; margin-top:3px; opacity:0.9;" id="inviteVenueText">Udaipur, Rajasthan</p>
-        </div>
-        <span class="pill" style="background:rgba(255,255,255,0.18); color:#FFFFFF; font-size:10px;" id="inviteCodeBadge">Family Code: SHUBH-2027</span>
-      </div>
+<div id="builtInCardBox">
+  <!-- CEREMONY TABS + ADD CUSTOM EVENT -->
+  <div id="inviteEventTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px;">
+    <button type="button" onclick="selectCeremonyCard('mehandi')" style="flex-shrink:0; padding:8px 12px; border-radius:12px; border:1.5px solid #2E6F5E; background:#E8F5E9; color:#1B5E20; font-weight:700; font-size:12px;">🌿 Mehandi</button>
+    <button type="button" onclick="selectCeremonyCard('haldi')" style="flex-shrink:0; padding:8px 12px; border-radius:12px; border:1.5px solid #E59A24; background:#FFF8E1; color:#B26A00; font-weight:700; font-size:12px;">🌼 Haldi</button>
+    <button type="button" onclick="selectCeremonyCard('mandap')" style="flex-shrink:0; padding:8px 12px; border-radius:12px; border:1.5px solid #C62828; background:#FFEBEE; color:#8E0000; font-weight:700; font-size:12px;">🪷 Mandap</button>
+    <button type="button" onclick="selectCeremonyCard('reception')" style="flex-shrink:0; padding:8px 12px; border-radius:12px; border:1.5px solid #6A1B9A; background:#F3E5F5; color:#4A148C; font-weight:700; font-size:12px;">🥂 Reception</button>
+    <button type="button" onclick="addCustomInviteEvent()" style="flex-shrink:0; padding:8px 12px; border-radius:12px; border:1.5px dashed #24161B; background:#FFF; color:#24161B; font-weight:700; font-size:12px;">+ Add Event</button>
+  </div>
+
+  <!-- LIVE EDITABLE CEREMONY CARD -->
+  <div id="ceremonyCardCanvas" style="padding:26px 18px; border-radius:20px; text-align:center; background:linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border:2px solid #2E6F5E; color:#1B4332; box-shadow:0 8px 20px rgba(0,0,0,0.08); margin-bottom:14px;">
+    <div id="cardTagline" style="font-size:12px; letter-spacing:2px; text-transform:uppercase; font-weight:800;">🌿 MEHANDI KI RAAT 🌿</div>
+    <h2 id="cardCoupleName" style="font-size:25px; margin:10px 0 6px; font-weight:800;">Prital &amp; Harsh</h2>
+    <p id="cardSubText" style="font-size:13px; margin-bottom:14px; line-height:1.45;">Hathon mein pyaar ka rang aur sangeet ki masti ke saath aapka swagat hai</p>
+    <div style="background:rgba(255,255,255,0.82); border-radius:12px; padding:10px; font-size:13px; line-height:1.6;">
+      <div>📅 <strong id="cardDateText">14 Feb 2027 • 4:00 PM</strong></div>
+      <div>📍 <strong id="cardVenueText">Royal Courtyard, Rajkot</strong></div>
+    </div>
+  </div>
+
+  <!-- LIVE EDIT INPUTS -->
+  <div style="background:#FFFBF7; border:1px solid #E8DFD5; border-radius:14px; padding:12px; margin-bottom:12px;">
+    <div style="font-size:12px; font-weight:700; color:#6E5A60; margin-bottom:8px;">✏️ Card Details Edit Karein:</div>
+    <input id="editCardTitle" type="text" value="🌿 MEHANDI KI RAAT 🌿" oninput="updateLiveCardText()" placeholder="Event Heading" style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #DDD; margin-bottom:8px; font-size:13px;">
+    <input id="editCardCouple" type="text" value="Prital & Harsh" oninput="updateLiveCardText()" placeholder="Dulha & Dulhan ka Naam" style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #DDD; margin-bottom:8px; font-size:13px;">
+    <input id="editCardSub" type="text" value="Hathon mein pyaar ka rang aur sangeet ki masti ke saath aapka swagat hai" oninput="updateLiveCardText()" placeholder="Invitation Line" style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #DDD; margin-bottom:8px; font-size:13px;">
+    <input id="editCardDate" type="text" value="14 Feb 2027 • 4:00 PM" oninput="updateLiveCardText()" placeholder="Date aur Time" style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #DDD; margin-bottom:8px; font-size:13px;">
+    <input id="editCardVenue" type="text" value="Royal Courtyard, Rajkot" oninput="updateLiveCardText()" placeholder="Venue / Address" style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid #DDD; font-size:13px;">
+  </div>
+
+  <!-- SAVE IMAGE / PRINT PDF & WHATSAPP SHARE -->
+  <div style="display:flex; gap:8px; margin-bottom:12px;">
+    <button type="button" onclick="downloadCardAsImage()" style="flex:1; padding:12px; border:none; border-radius:12px; background:#24161B; color:#FFF; font-weight:700; font-size:12px;">📥 Download Card</button>
+    <button type="button" onclick="printCardAsPDF()" style="flex:1; padding:12px; border:none; border-radius:12px; background:#8E244D; color:#FFF; font-weight:700; font-size:12px;">📄 Save PDF</button>
+    <button type="button" onclick="shareEditedCardWhatsApp()" style="flex:1; padding:12px; border:none; border-radius:12px; background:#25D366; color:#FFF; font-weight:700; font-size:12px;">📲 WhatsApp</button>
+  </div>
+</div>
 
       <!-- Upload Custom Card / Video & Theme Controls -->
       <div class="card" style="padding:11px 13px;">
@@ -1425,6 +1452,142 @@
       dot.textContent = '✓';
       document.getElementById('langContinueBtn').textContent = `Save ${langName} →`;
       document.getElementById('settingsLangPill').textContent = `${langName} ▾`;
+    };
+    const CEREMONY_TEMPLATES = {
+      mehandi: {
+        tagline: '🌿 MEHANDI KI RAAT 🌿',
+        sub: 'Hathon mein pyaar ka rang aur sangeet ki masti ke saath aapka swagat hai',
+        date: '14 Feb 2027 • 4:00 PM',
+        venue: 'Royal Courtyard, Rajkot',
+        bg: 'linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%)',
+        border: '#2E6F5E',
+        color: '#1B4332'
+      },
+      haldi: {
+        tagline: '🌼 SHUBH HALDI SAMAROH 🌼',
+        sub: 'Khushiyon ke peele rang aur phoolon ki holi mein zaroor padharein',
+        date: '15 Feb 2027 • 10:30 AM',
+        venue: 'Poolside Lawn, Rajkot',
+        bg: 'linear-gradient(135deg, #FFFDE7 0%, #FFE082 100%)',
+        border: '#E59A24',
+        color: '#5D4037'
+      },
+      mandap: {
+        tagline: '🪷 SHUBH MANDAP MUHURAT 🪷',
+        sub: 'Pavitra mantron aur badon ke aashirwad ke saath mangal vivah samaroh',
+        date: '16 Feb 2027 • 9:15 AM',
+        venue: 'Shreeji Heritage Hall, Rajkot',
+        bg: 'linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%)',
+        border: '#C62828',
+        color: '#7F0000'
+      },
+      reception: {
+        tagline: '🥂 GRAND WEDDING RECEPTION 🥂',
+        sub: 'Nav-dampati ko aashirwad dene aur swadisht bhoj ke liye aap sadaraamantrit hain',
+        date: '16 Feb 2027 • 7:30 PM',
+        venue: 'The Grand Palace, Rajkot',
+        bg: 'linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%)',
+        border: '#6A1B9A',
+        color: '#4A148C'
+      }
+    };
+
+    window.selectCeremonyCard = function(key) {
+      const c = CEREMONY_TEMPLATES[key];
+      if (!c) return;
+      const box = document.getElementById('ceremonyCardCanvas');
+      box.style.background = c.bg;
+      box.style.borderColor = c.border;
+      box.style.color = c.color;
+      document.getElementById('editCardTitle').value = c.tagline;
+      document.getElementById('editCardSub').value = c.sub;
+      document.getElementById('editCardDate').value = c.date;
+      document.getElementById('editCardVenue').value = c.venue;
+      updateLiveCardText();
+    };
+
+    window.addCustomInviteEvent = function() {
+      const name = prompt('Naye event ka naam likhein (jaise: Sangeet Night, Engagement, Griha Shanti):');
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+      const key = 'custom_' + Date.now();
+      CEREMONY_TEMPLATES[key] = {
+        tagline: `✨ ${cleanName.toUpperCase()} ✨`,
+        sub: `Aapki garimamayi upasthiti ${cleanName} ki shobha badhayegi`,
+        date: '15 Feb 2027 • 8:00 PM',
+        venue: 'Royal Banquet, Rajkot',
+        bg: 'linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%)',
+        border: '#EF6C00',
+        color: '#4E342E'
+      };
+      const tabs = document.getElementById('inviteEventTabs');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '✨ ' + cleanName;
+      btn.style.cssText = 'flex-shrink:0; padding:8px 12px; border-radius:12px; border:1.5px solid #EF6C00; background:#FFF3E0; color:#E65100; font-weight:700; font-size:12px;';
+      btn.onclick = () => selectCeremonyCard(key);
+      tabs.insertBefore(btn, tabs.lastElementChild);
+      selectCeremonyCard(key);
+    };
+
+    window.updateLiveCardText = function() {
+      document.getElementById('cardTagline').textContent = document.getElementById('editCardTitle').value;
+      document.getElementById('cardCoupleName').textContent = document.getElementById('editCardCouple').value;
+      document.getElementById('cardSubText').textContent = document.getElementById('editCardSub').value;
+      document.getElementById('cardDateText').textContent = document.getElementById('editCardDate').value;
+      document.getElementById('cardVenueText').textContent = document.getElementById('editCardVenue').value;
+    };
+
+    window.downloadCardAsImage = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1200;
+      const ctx = canvas.getContext('2d');
+      const box = document.getElementById('ceremonyCardCanvas');
+
+      ctx.fillStyle = '#FFFDF9';
+      ctx.fillRect(0, 0, 900, 1200);
+      ctx.strokeStyle = box.style.borderColor || '#B82956';
+      ctx.lineWidth = 20;
+      ctx.strokeRect(40, 40, 820, 1120);
+
+      ctx.fillStyle = box.style.color || '#4A0E22';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(document.getElementById('cardTagline').textContent, 450, 230);
+
+      ctx.font = 'bold 68px sans-serif';
+      ctx.fillText(document.getElementById('cardCoupleName').textContent, 450, 400);
+
+      ctx.font = '28px sans-serif';
+      const sub = document.getElementById('cardSubText').textContent;
+      ctx.fillText(sub.slice(0, 45), 450, 510);
+      ctx.fillText(sub.slice(45), 450, 555);
+
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('📅 ' + document.getElementById('cardDateText').textContent, 450, 740);
+      ctx.fillText('📍 ' + document.getElementById('cardVenueText').textContent, 450, 820);
+
+      const link = document.createElement('a');
+      link.download = 'SubhArambh-Card.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      if (typeof showToast === 'function') showToast('Invitation Card Image download ho gaya! ✓');
+    };
+
+    window.printCardAsPDF = function() {
+      const cardHTML = document.getElementById('ceremonyCardCanvas').outerHTML;
+      const win = window.open('', '_blank');
+      win.document.write(`<html><body style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">${cardHTML}<script>window.print();<\/script></body></html>`);
+      win.document.close();
+    };
+
+    window.shareEditedCardWhatsApp = function() {
+      downloadCardAsImage();
+      const msg = encodeURIComponent(
+        `${document.getElementById('cardTagline').textContent}\n*${document.getElementById('cardCoupleName').textContent}*\n${document.getElementById('cardSubText').textContent}\n📅 ${document.getElementById('cardDateText').textContent}\n📍 ${document.getElementById('cardVenueText').textContent}`
+      );
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
     };
   </script>
   <script>
