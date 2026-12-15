@@ -971,19 +971,16 @@
     function updateUI() {
       const c = state.celebration;
       if (c) {
-        document.getElementById('heroCoupleTitle').textContent = `${c.bride_name} & ${c.groom_name}’s Wedding`;
-        document.getElementById('heroDateVenue').textContent = `${c.wedding_date || ''} • ${c.city_venue || ''}`;
-        document.getElementById('heroCodeBadge').textContent = `CODE: ${c.family_code}`;
-        document.getElementById('inviteCodeBadge').textContent = `Family Code: ${c.family_code}`;
-        document.getElementById('familyCodeCard').textContent = c.family_code;
-    const elCouple = document.getElementById('inviteCoupleNames');
-        if (elCouple) elCouple.textContent = `${c.bride_name} & ${c.groom_name}`;
-        const elDate = document.getElementById('inviteDateText');
-        if (elDate) elDate.textContent = c.wedding_date || '16 Feb 2027';
-        const elVenue = document.getElementById('inviteVenueText');
-        if (elVenue) elVenue.textContent = c.city_venue || 'Rajkot';
-        document.getElementById('budgetDisplayTotal').textContent = '₹' + Number(c.total_budget || 0).toLocaleString('en-IN');
-
+       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('heroCoupleTitle', `${c.bride_name} & ${c.groom_name}`);
+        setTxt('heroDateVenue', `${c.wedding_date || '16 Feb 2027'} • ${c.city_venue || 'Rajkot'}`);
+        setTxt('heroCodeBadge', c.family_code || '');
+        setTxt('inviteCodeBadge', c.family_code || '');
+        setTxt('familyCodeCard', c.family_code || '');
+        setTxt('inviteCoupleNames', `${c.bride_name} & ${c.groom_name}`);
+        setTxt('inviteDateText', c.wedding_date || '16 Feb 2027');
+        setTxt('inviteVenueText', c.city_venue || 'Rajkot');
+        setTxt('budgetDisplayTotal', '₹' + Number(c.total_budget || 0).toLocaleString('en-IN'));
         document.getElementById('editBride').value = c.bride_name || '';
         document.getElementById('editGroom').value = c.groom_name || '';
         if (c.wedding_date) document.getElementById('editDate').value = c.wedding_date;
@@ -1052,14 +1049,16 @@
       document.getElementById('eventCountBadge').textContent = `${state.events.length} Events`;
       if (state.events.length > 0) {
         document.getElementById('dashEventSummary').textContent = state.events.map(e => e.title).slice(0, 4).join(' • ');
+     
       }
 
-      window.renderGuests();
-      renderShagun();
-      renderInviteChecklist();
-      renderFamily();
-      renderEvents();
-      renderChecklistScreen();
+     if (typeof window.renderGuests === 'function') window.renderGuests();
+      if (typeof renderShagun === 'function') renderShagun();
+      if (typeof renderInviteChecklist === 'function') renderInviteChecklist();
+      if (typeof renderFamily === 'function') renderFamily();
+      if (typeof renderEvents === 'function') renderEvents();
+      if (typeof renderChecklistScreen === 'function') renderChecklistScreen();
+    
 
     // E-INVITE STUDIO FUNCTIONS (UPLOAD, THEMES & WHATSAPP)
    window.handleInviteUpload = async function(event) {
