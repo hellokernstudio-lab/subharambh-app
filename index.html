@@ -759,7 +759,6 @@
 
   window.addEventListener('online', () => { if (typeof showToast === 'function') showToast('🟢 Online — Data cloud par sync ho raha hai'); });
   window.addEventListener('offline', () => { if (typeof showToast === 'function') showToast('🟠 Offline Mode — Data phone mein save hoga'); });
-    const db = getFirestore(app);
     const storage = getStorage(app);
 
     let state = {
