@@ -1,0 +1,17 @@
+{
+  "name": "SubhArambh - Wedding & Shagun",
+  "short_name": "SubhArambh",
+  "start_url": "./subharambh.html",
+  "display": "standalone",
+  "background_color": "#FFFBF7",
+  "theme_color": "#B82956",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3656/3656845.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

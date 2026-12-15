@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subhआरंभ — Live Firebase Cloud App</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#B82956">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@600;700&family=Noto+Sans+Gujarati:wght@600;700&family=Noto+Sans+Tamil:wght@600;700&family=Noto+Sans+Telugu:wght@600;700&family=Noto+Sans+Bengali:wght@600;700&family=Noto+Sans+Kannada:wght@600;700&family=Noto+Sans+Malayalam:wght@600;700&family=Noto+Sans+Gurmukhi:wght@600;700&family=Noto+Sans+Oriya:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ivory: #FFFBF7;
+      --rani: #B82956;
+      --marigold: #E59A24;
+      --sage: #2E6F5E;
+      --blush: #FCE4EC;
+      --cream: #F9F2EA;
+      --espresso: #24161B;
+      --muted: #6E5A60;
+      --card: #FFFFFF;
+    }
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Bengali', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Gurmukhi', 'Noto Sans Oriya', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: #E8DFD5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 10px;
+    }
+    .topbar-hint {
+      background: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--espresso);
+      border: 1.5px solid rgba(184, 41, 86, 0.3);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(36,22,27,0.08);
+    }
+    .sync-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #22C55E; display: inline-block;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+    }
+    .phone-frame {
+      width: 393px;
+      height: 852px;
+      background: var(--bg-ivory);
+      border-radius: 42px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(36, 22, 27, 0.22), 0 0 0 8px #24161B;
+    }
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 24px 20px 96px;
+      overflow-y: auto;
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+    .screen.active { display: block; }
+    .screen.no-nav { padding-bottom: 28px; }
+    @keyframes fadeIn { from { opacity: 0.6; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tap { cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease; }
+    .tap:active { transform: scale(0.97); opacity: 0.88; }
+
+    .status-bar { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--espresso); margin-bottom: 15px; }
+    .brand { font-size: 26px; font-weight: 800; color: var(--rani); letter-spacing: -0.5px; }
+    .brand span { color: var(--marigold); }
+    .card {
+      background: var(--card); border-radius: 20px; padding: 13px 15px;
+      border: 1.5px solid rgba(229, 154, 36, 0.28); margin-bottom: 11px;
+      box-shadow: 0 4px 14px rgba(184, 41, 86, 0.04);
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #B82956 0%, #D96B27 100%);
+      color: #FFFFFF; border-radius: 22px; padding: 16px 18px; margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(184, 41, 86, 0.25);
+    }
+    .btn-primary {
+      background: var(--rani); color: #FFFFFF; border: none; border-radius: 999px;
+      padding: 13px 18px; font-size: 14px; font-weight: 700; width: 100%; text-align: center; display: block;
+      box-shadow: 0 6px 16px rgba(184, 41, 86, 0.28);
+    }
+    .btn-outline {
+      background: #FFFFFF; color: var(--rani); border: 1.5px solid var(--rani); border-radius: 999px;
+      padding: 10px 14px; font-size: 13px; font-weight: 700; width: 100%; text-align: center; display: block;
+    }
+    .label { font-size: 12px; font-weight: 700; color: var(--espresso); display: block; margin-bottom: 6px; }
+    .input-box {
+      background: var(--cream); border-radius: 12px; padding: 11px 14px; font-size: 13px; color: var(--espresso);
+      border: 1.5px solid rgba(229, 154, 36, 0.4); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .input-box input, .input-box select, .input-box textarea {
+      border: none; background: transparent; font-size: 13px; color: var(--espresso); width: 100%; outline: none; font-weight: 600; resize: none;
+    }
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-blush { background: var(--blush); color: var(--rani); }
+    .pill-gold { background: rgba(229, 154, 36, 0.18); color: #9A6208; }
+    .pill-sage { background: rgba(46, 111, 94, 0.14); color: var(--sage); }
+    .pill-blue { background: rgba(2, 132, 199, 0.14); color: #0369A1; }
+    .pill-active { background: var(--rani); color: #FFFFFF; }
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+
+    .lang-tile {
+      background: #FFFFFF; border-radius: 14px; padding: 10px 12px;
+      border: 1.5px solid rgba(229, 154, 36, 0.35);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .lang-tile.selected {
+      border: 2px solid var(--rani);
+      background: linear-gradient(90deg, rgba(252, 228, 236, 0.5), rgba(229, 154, 36, 0.14));
+    }
+    .radio-dot {
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--marigold);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .radio-dot.active {
+      border-color: var(--rani); background: var(--rani); color: #FFFFFF; font-size: 10px; font-weight: 800;
+    }
+    .progress-track { width: 100%; height: 8px; background: #F2E8DF; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--sage); border-radius: 999px; transition: width 0.3s ease; }
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0;
+      border-bottom: 1px solid #F5EDE6; font-size: 13px; color: var(--espresso);
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .check-done {
+      width: 20px; height: 20px; border-radius: 6px; background: var(--sage);
+      color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+    }
+    .check-open {
+      width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--marigold); background: #FFFFFF; flex-shrink: 0;
+    }
+    .invite-preview {
+      background: linear-gradient(155deg, #B82956 0%, #7A1838 100%);
+      color: #FFFBF7; border-radius: 24px; padding: 18px 16px; text-align: center;
+      border: 2px solid var(--marigold); margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(184, 41, 86, 0.25);
+      transition: all 0.25s ease;
+    }
+    .invite-preview.theme-gold {
+      background: linear-gradient(155deg, #7C4D0B 0%, #3E2404 100%);
+      border-color: #FAD98B;
+    }
+    .invite-preview.theme-sage {
+      background: linear-gradient(155deg, #2E6F5E 0%, #173F35 100%);
+      border-color: #E59A24;
+    }
+    .theme-chip {
+      padding: 7px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;
+      border: 1.5px solid rgba(229, 154, 36, 0.4); background: #FFFFFF; text-align: center;
+    }
+    .theme-chip.active {
+      border: 2px solid var(--rani); background: var(--blush); color: var(--rani);
+    }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--blush);
+      color: var(--rani); font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center;
+      position: relative; flex-shrink: 0;
+    }
+    .avatar-gold { background: rgba(229, 154, 36, 0.22); color: #9A6208; }
+    .avatar-sage { background: rgba(46, 111, 94, 0.16); color: var(--sage); }
+    .avatar-lg {
+      width: 52px; height: 52px; border-radius: 50%; background: var(--rani);
+      color: #FFFFFF; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    }
+    .online-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #22C55E;
+      border: 2px solid #FFFFFF; position: absolute; bottom: 0; right: 0;
+    }
+    .fab {
+      position: absolute; right: 20px; bottom: 92px; background: var(--rani); color: #FFFFFF;
+      padding: 11px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 6px 18px rgba(184, 41, 86, 0.35); z-index: 15;
+    }
+    .nav {
+      position: absolute; bottom: 12px; left: 14px; right: 14px; height: 64px;
+      background: #FFFFFF; border-radius: 26px;
+      border: 1.5px solid rgba(229, 154, 36, 0.42);
+      box-shadow: 0 10px 26px rgba(36, 22, 27, 0.14);
+      display: flex; justify-content: space-around; align-items: center; padding: 0 8px; z-index: 25;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10px; color: var(--muted); font-weight: 600;
+      padding: 6px 10px; border-radius: 16px; min-width: 54px;
+    }
+    .nav-item .nav-ico { font-size: 15px; line-height: 1; }
+    .nav-item.active { background: var(--blush); color: var(--rani); font-weight: 800; }
+    .nav-pop { margin-top: -28px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .nav-pop-circle {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, #B82956 0%, #D96B27 100%);
+      color: #FFFFFF; font-size: 24px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid #FFFBF7;
+      box-shadow: 0 8px 20px rgba(184, 41, 86, 0.42), 0 0 0 2px #E59A24;
+    }
+    .nav-pop span { font-size: 10px; font-weight: 800; color: var(--rani); }
+    .toast {
+      position: absolute; top: 54px; left: 20px; right: 20px;
+      background: var(--espresso); color: #FFFFFF; padding: 10px 14px;
+      border-radius: 14px; font-size: 12px; font-weight: 700; text-align: center;
+      z-index: 50; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar-hint">
+    <span class="sync-dot" id="syncDot"></span>
+    <span id="syncStatus">Firebase Cloud Connected</span> • <strong id="currentScreenLabel">Login</strong>
+  </div>
+
+  <div class="phone-frame">
+    <div id="toast" class="toast">Saved!</div>
+
+    <!-- SCREEN 02: LOGIN & 6-MEMBER FAMILY JOIN -->
+    <div id="s02" class="screen active no-nav" data-title="Login & Family Sync">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+        <div>
+          <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+          <div style="text-align:center; margin: 14px 0 18px;">
+            <div class="brand" style="font-size:36px;">Subh<span>आरंभ</span></div>
+            <h2 style="font-size:20px; color:var(--espresso); margin-top:8px;">Welcome to Subhआरंभ</h2>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;">Real-time Wedding & Shagun Sync for 6 Family Logins</p>
+          </div>
+
+          <div class="card">
+            <span class="label">Your Name & Relation</span>
+            <div class="input-box"><input id="loginName" value="Pratiksha Geraiya" placeholder="Enter your name" /></div>
+            <span class="label">Mobile Number</span>
+            <div class="input-box" style="justify-content:flex-start; gap:10px;">
+              <strong>+91</strong><span style="color:#D6C7BD;">|</span>
+              <input id="loginPhone" type="tel" value="9825012345" placeholder="10-digit mobile" />
+            </div>
+            <span class="label">Family Event Code (To sync all 6 devices)</span>
+            <div class="input-box"><input id="loginFamilyCode" value="SHUBH-2027" style="text-transform:uppercase; letter-spacing:1.5px; color:var(--rani);" /></div>
+            <div class="btn-primary tap" onclick="loginAndSync()">Enter Live Wedding Dashboard →</div>
+          </div>
+
+          <div class="card" style="background:var(--cream); text-align:center; padding:11px;">
+            <p style="font-size:11px; color:var(--espresso); font-weight:700;">💡 Tip for 6 Family Members:</p>
+            <p style="font-size:11px; color:var(--muted); margin-top:3px;">Sabhi 6 phones par same Family Code (<strong>SHUBH-2027</strong>) dalne par Guests, Events, E-Invites aur Shagun live sync honge.</p>
+          </div>
+        </div>
+        <p style="font-size:11px; color:var(--muted); text-align:center;">Connected to Firebase Firestore & Storage</p>
+      </div>
+    </div>
+
+    <!-- SCREEN 04: PAN-INDIA LANGUAGE SELECTION -->
+    <div id="s04" class="screen no-nav" data-title="Language Selection">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+        <div>
+          <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+          <div class="row" style="margin-bottom:10px;">
+            <div>
+              <span class="pill pill-gold" style="margin-bottom:6px;">🇮🇳 All-India Languages</span>
+              <h2 style="font-size:22px; color:var(--espresso);">Choose App Language</h2>
+            </div>
+            <span class="tap" onclick="go('s17')" style="font-size:18px; color:var(--muted);">✕</span>
+          </div>
+          <div class="grid-2">
+            <div class="lang-tile selected tap" onclick="selectLang(this, 'English')"><div><strong style="font-size:14px; color:var(--rani);">English</strong><p style="font-size:10px; color:var(--muted);">Default</p></div><div class="radio-dot active">✓</div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'हिंदी')"><div><strong style="font-size:14px;">हिंदी</strong><p style="font-size:10px; color:var(--muted);">Hindi</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'ગુજરાતી')"><div><strong style="font-size:14px;">ગુજરાતી</strong><p style="font-size:10px; color:var(--muted);">Gujarati</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'मराठी')"><div><strong style="font-size:14px;">मराठी</strong><p style="font-size:10px; color:var(--muted);">Marathi</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'தமிழ்')"><div><strong style="font-size:14px;">தமிழ்</strong><p style="font-size:10px; color:var(--muted);">Tamil</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'తెలుగు')"><div><strong style="font-size:14px;">తెలుగు</strong><p style="font-size:10px; color:var(--muted);">Telugu</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'বাংলা')"><div><strong style="font-size:14px;">বাংলা</strong><p style="font-size:10px; color:var(--muted);">Bengali</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'ಕನ್ನಡ')"><div><strong style="font-size:14px;">ಕನ್ನಡ</strong><p style="font-size:10px; color:var(--muted);">Kannada</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'മലയാളം')"><div><strong style="font-size:14px;">മലയാളം</strong><p style="font-size:10px; color:var(--muted);">Malayalam</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'ਪੰਜਾਬੀ')"><div><strong style="font-size:14px;">ਪੰਜਾਬੀ</strong><p style="font-size:10px; color:var(--muted);">Punjabi</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'ଓଡ଼ିଆ')"><div><strong style="font-size:14px;">ଓଡ଼ିଆ</strong><p style="font-size:10px; color:var(--muted);">Odia</p></div><div class="radio-dot"></div></div>
+            <div class="lang-tile tap" onclick="selectLang(this, 'অসমীয়া')"><div><strong style="font-size:14px;">অসমীয়া</strong><p style="font-size:10px; color:var(--muted);">Assamese</p></div><div class="radio-dot"></div></div>
+          </div>
+        </div>
+        <div id="langContinueBtn" class="btn-primary tap" onclick="go('s17')">Save Language →</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 05: EDIT CELEBRATION DETAILS -->
+    <div id="s05" class="screen no-nav" data-title="Wedding Setup">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:14px;">
+        <h2 style="font-size:20px; color:var(--espresso);">Edit Celebration</h2>
+        <span class="tap" onclick="go('s06')" style="font-size:18px; color:var(--muted);">✕</span>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div><span class="label">Bride's Name</span><div class="input-box" style="margin:0;"><input id="editBride" value="Riya" /></div></div>
+          <div><span class="label">Groom's Name</span><div class="input-box" style="margin:0;"><input id="editGroom" value="Kabir" /></div></div>
+        </div>
+        <span class="label">Main Wedding Date</span>
+        <div class="input-box"><input id="editDate" type="date" value="2027-02-12" /></div>
+        <span class="label">City & Venue</span>
+        <div class="input-box"><input id="editVenue" value="Udaipur, Rajasthan" /></div>
+        <span class="label">Total Budget (₹)</span>
+        <div class="input-box"><input id="editBudget" type="number" value="1850000" /></div>
+        <div class="btn-primary tap" onclick="saveCelebrationDetails()">Save to Database ✓</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 06: HOME DASHBOARD -->
+    <div id="s06" class="screen" data-title="Home Dashboard">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <div class="brand">Subh<span>आरंभ</span></div>
+          <p style="font-size:12px; color:var(--muted);" id="welcomeUserText">Namaste, Pratiksha</p>
+        </div>
+        <div class="avatar tap" onclick="go('s17')" style="background:var(--rani); color:#fff; box-shadow: 0 3px 10px rgba(184,41,86,0.28);" id="headerAvatar" title="Profile & Settings">PG</div>
+      </div>
+
+      <div class="hero-card tap" onclick="go('s05')">
+        <div class="row">
+          <span class="pill" style="background:rgba(255,255,255,0.22); color:#FFFFFF;" id="heroCodeBadge">CODE: SHUBH-2027</span>
+          <span style="font-size:11px; opacity:0.92;" id="heroDateVenue">Feb 12, 2027 • Udaipur</span>
+        </div>
+        <h2 style="font-size:19px; margin:6px 0 10px;" id="heroCoupleTitle">Riya & Kabir’s Wedding</h2>
+        <div class="row" style="font-size:12px;">
+          <span id="heroStatsLine">Live Firebase Sync Active</span>
+          <span style="background:#FFFFFF; color:var(--rani); font-weight:700; padding:4px 11px; border-radius:999px;">Edit ✎</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card tap" onclick="go('s07')" style="margin:0; padding:11px 13px;">
+          <p style="font-size:11px; color:var(--muted);">Guests Confirmed</p>
+          <h3 style="font-size:18px; color:var(--espresso); margin:4px 0;" id="dashGuestCount">0 / 0</h3>
+          <span class="pill pill-sage" style="font-size:10px;" id="dashGuestPct">Live Count</span>
+        </div>
+        <div class="card tap" onclick="go('s10')" style="margin:0; padding:11px 13px;">
+          <p style="font-size:11px; color:var(--muted);">Total Shagun</p>
+          <h3 style="font-size:18px; color:var(--espresso); margin:4px 0;" id="dashShagunTotal">₹0</h3>
+          <span style="font-size:11px; color:var(--rani); font-weight:800;">Open Ledger →</span>
+        </div>
+      </div>
+
+      <p style="font-size:13px; font-weight:800; color:var(--espresso); margin-bottom:8px;">Quick Access</p>
+      <div class="grid-3">
+        <div class="card tap" onclick="go('s11')" style="margin:0; padding:9px 6px; text-align:center; background:var(--rani); color:#FFFFFF; border:none;">
+          <div style="font-size:15px; margin-bottom:2px;">🎁</div><strong style="font-size:11px; display:block;">+ Shagun</strong>
+        </div>
+        <div class="card tap" onclick="go('s07')" style="margin:0; padding:9px 6px; text-align:center;">
+          <div style="font-size:15px; margin-bottom:2px;">👥</div><strong style="font-size:11px; color:var(--espresso); display:block;">Guest List</strong>
+        </div>
+        <div class="card tap" onclick="go('s14')" style="margin:0; padding:9px 6px; text-align:center;">
+          <div style="font-size:15px; margin-bottom:2px;">💌</div><strong style="font-size:11px; color:var(--espresso); display:block;">E-Invite</strong>
+        </div>
+        <div class="card tap" onclick="go('s15')" style="margin:0; padding:9px 6px; text-align:center;">
+          <div style="font-size:15px; margin-bottom:2px;">✅</div><strong style="font-size:11px; color:var(--espresso); display:block;">Invite List</strong>
+        </div>
+        <div class="card tap" onclick="go('s16')" style="margin:0; padding:9px 6px; text-align:center;">
+          <div style="font-size:15px; margin-bottom:2px;">💰</div><strong style="font-size:11px; color:var(--espresso); display:block;">Budget</strong>
+        </div>
+        <div class="card tap" onclick="go('s18')" style="margin:0; padding:9px 6px; text-align:center;">
+          <div style="font-size:15px; margin-bottom:2px;">👨‍👩‍👧</div><strong style="font-size:11px; color:var(--espresso); display:block;" id="dashFamilyCount">6 Logins</strong>
+        </div>
+      </div>
+
+      <div class="card tap" onclick="go('s12')" style="padding:10px 14px; margin-bottom:0;">
+        <div class="row">
+          <div><strong style="font-size:13px; color:var(--espresso);">Ceremonies & Checklists</strong><p style="font-size:11px; color:var(--muted); margin-top:2px;" id="dashEventSummary">Manage Events & Custom Checklists</p></div>
+          <span class="pill pill-blush">Open →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 07: GUEST LIST & RSVP -->
+    <div id="s07" class="screen" data-title="Guest List & RSVP">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:12px;">
+        <h2 class="tap" onclick="go('s06')" style="font-size:20px; color:var(--espresso);">← Guest List & RSVP</h2>
+        <span class="pill pill-gold tap" onclick="go('s15')">Invite List →</span>
+      </div>
+      <div class="grid-3">
+        <div class="card" style="margin:0; padding:11px;"><span style="font-size:11px; color:var(--muted);">Total</span><h3 style="font-size:18px;" id="gStatTotal">0</h3></div>
+        <div class="card" style="margin:0; padding:11px;"><span style="font-size:11px; color:var(--muted);">Confirmed</span><h3 style="font-size:18px; color:var(--sage);" id="gStatConf">0</h3></div>
+        <div class="card" style="margin:0; padding:11px;"><span style="font-size:11px; color:var(--muted);">Pending</span><h3 style="font-size:18px; color:#B45309;" id="gStatPend">0</h3></div>
+      </div>
+      <div class="input-box"><input id="guestSearch" oninput="renderGuests()" placeholder="🔍 Search guest by name or relation..." /></div>
+      <div id="guestListContainer"></div>
+      <div class="fab tap" onclick="go('s08')">+ Add Guest</div>
+    </div>
+
+    <!-- SCREEN 08: ADD GUEST & FAMILY -->
+    <div id="s08" class="screen no-nav" data-title="Add Guest">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:14px;"><h2 style="font-size:20px; color:var(--espresso);">Add Guest & Family</h2><span class="tap" onclick="go('s07')" style="font-size:18px; color:var(--muted);">✕</span></div>
+      <div class="card">
+        <span class="label">Full Name</span>
+        <div class="input-box"><input id="newGuestName" placeholder="e.g., Kiranbhai & Family" /></div>
+        <span class="label">WhatsApp / Mobile Number</span>
+        <div class="input-box"><input id="newGuestPhone" placeholder="9879543210" /></div>
+        <div class="grid-2">
+          <div>
+            <span class="label">Family Side</span>
+            <div class="input-box" style="margin:0;">
+              <select id="newGuestSide"><option value="Bride">Bride's Side</option><option value="Groom">Groom's Side</option></select>
+            </div>
+          </div>
+          <div>
+            <span class="label">RSVP Status</span>
+            <div class="input-box" style="margin:0;">
+              <select id="newGuestRsvp"><option value="Confirmed">Confirmed</option><option value="Pending">Pending</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><span class="label">Relation</span><div class="input-box" style="margin:0;"><input id="newGuestRelation" value="Family / Relative" /></div></div>
+          <div><span class="label">Total Guests</span><div class="input-box" style="margin:0;"><input id="newGuestCount" type="number" value="4" min="1" /></div></div>
+        </div>
+        <div class="btn-primary tap" onclick="addGuestToDB()" style="margin-top:8px;">Save Guest to Cloud +</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 10: SHAGUN LEDGER -->
+    <div id="s10" class="screen" data-title="Shagun Ledger">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <h2 class="tap" onclick="go('s06')" style="font-size:20px; color:var(--espresso); margin-bottom:14px;">← Shagun Ledger</h2>
+      <div class="hero-card">
+        <p style="font-size:12px; opacity:0.9;">Total Shagun Received (Live Sync)</p>
+        <h1 style="font-size:28px; margin:4px 0 12px;" id="ledgerTotalAmt">₹0</h1>
+        <div class="row" style="gap:8px;">
+          <span class="pill" style="background:#FFFFFF; color:var(--espresso); padding:6px 10px;" id="ledgerCashAmt">Cash: ₹0</span>
+          <span class="pill" style="background:#FFFFFF; color:var(--espresso); padding:6px 10px;" id="ledgerUpiAmt">UPI/Gift: ₹0</span>
+        </div>
+      </div>
+      <div id="shagunListContainer"></div>
+      <div class="fab tap" onclick="go('s11')">+ Record Shagun</div>
+    </div>
+
+    <!-- SCREEN 11: RECORD SHAGUN FORM -->
+    <div id="s11" class="screen no-nav" data-title="Record Shagun">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:14px;"><h2 style="font-size:20px; color:var(--espresso);">Record Shagun</h2><span class="tap" onclick="go('s10')" style="font-size:18px; color:var(--muted);">✕</span></div>
+      <div class="card">
+        <span class="label">Shagun Type</span>
+        <div class="input-box">
+          <select id="shagunType"><option value="Cash">💵 Cash Envelope</option><option value="UPI">📲 UPI / Bank Transfer</option><option value="Gift">🎁 Gift Item</option></select>
+        </div>
+        <span class="label">Amount (₹)</span>
+        <div class="input-box" style="font-size:18px; font-weight:800; color:var(--rani);"><input id="shagunAmount" type="number" value="5100" style="font-size:18px; color:var(--rani);" /></div>
+        <span class="label">Guest / Family Name</span>
+        <div class="input-box"><input id="shagunGuestName" placeholder="e.g., Rajeshbhai Sharma (Maama ji)" /></div>
+        <span class="label">Side & Ceremony</span>
+        <div class="grid-2">
+          <div class="input-box" style="margin:0;"><select id="shagunSide"><option value="Bride">Bride's Side</option><option value="Groom">Groom's Side</option></select></div>
+          <div class="input-box" style="margin:0;"><select id="shagunCeremony"><option value="Wedding">Wedding</option><option value="Mehendi">Mehendi</option><option value="Haldi">Haldi</option><option value="Sangeet">Sangeet</option></select></div>
+        </div>
+        <span class="label" style="margin-top:12px;">Notes / Gift Item (Optional)</span>
+        <div class="input-box"><input id="shagunNote" placeholder="e.g., Gold coin + envelope" /></div>
+        <div class="btn-primary tap" onclick="saveShagunToDB()" style="margin-top:6px;">Save Shagun Entry ✓</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 12: DYNAMIC EVENTS & CEREMONIES -->
+    <div id="s12" class="screen" data-title="Events & Ceremonies">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:14px;">
+        <h2 class="tap" onclick="go('s06')" style="font-size:20px; color:var(--espresso);">← Events & Ceremonies</h2>
+        <span class="pill pill-gold" id="eventCountBadge">0 Events</span>
+      </div>
+      <div id="eventsListContainer"></div>
+      <div class="fab tap" onclick="go('s21')">+ Add Event</div>
+    </div>
+
+    <!-- SCREEN 21: ADD NEW EVENT / CEREMONY -->
+    <div id="s21" class="screen no-nav" data-title="Add Ceremony / Event">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:14px;">
+        <h2 style="font-size:20px; color:var(--espresso);">Add New Event</h2>
+        <span class="tap" onclick="go('s12')" style="font-size:18px; color:var(--muted);">✕</span>
+      </div>
+      <div class="card">
+        <span class="label">Ceremony / Event Name</span>
+        <div class="input-box"><input id="newEventTitle" placeholder="e.g., Engagement / Mandap Muhurat / Reception" /></div>
+        <div class="grid-2">
+          <div>
+            <span class="label">Day Tag</span>
+            <div class="input-box" style="margin:0;">
+              <select id="newEventDay">
+                <option value="Pre-Wedding">Pre-Wedding</option>
+                <option value="Day 1 • Morning">Day 1 • Morning</option>
+                <option value="Day 1 • Afternoon">Day 1 • Afternoon</option>
+                <option value="Day 1 • Evening">Day 1 • Evening</option>
+                <option value="Day 2 • Main Event">Day 2 • Main Event</option>
+                <option value="Post-Wedding">Post-Wedding</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <span class="label">Time</span>
+            <div class="input-box" style="margin:0;"><input id="newEventTime" placeholder="e.g., 10:30 AM" value="10:30 AM" /></div>
+          </div>
+        </div>
+        <span class="label">Venue / Location</span>
+        <div class="input-box"><input id="newEventVenue" placeholder="e.g., Poolside Deck / Main Mandap" /></div>
+        <span class="label">Dress Code / Theme</span>
+        <div class="input-box"><input id="newEventTheme" placeholder="e.g., Yellow Traditional / Royal Festive" /></div>
+        <div class="btn-primary tap" onclick="addEventToDB()" style="margin-top:6px;">Save Event to Cloud +</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 13: DYNAMIC CEREMONY CHECKLIST -->
+    <div id="s13" class="screen" data-title="Ceremony Checklist">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:12px;">
+        <h2 class="tap" onclick="go('s12')" style="font-size:18px; color:var(--espresso);" id="checklistHeaderTitle">← Checklist</h2>
+        <span class="pill pill-sage" id="checklistStatsBadge">0 / 0 Done</span>
+      </div>
+
+      <div class="card" style="background:var(--cream); padding:11px 13px;">
+        <span class="label">Add New Checklist Task</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div class="input-box" style="margin:0; flex:1; background:#FFFFFF;">
+            <input id="newChecklistInput" placeholder="e.g., Book Photographer / Order Garland..." onkeydown="if(event.key==='Enter') addChecklistItemToDB()" />
+          </div>
+          <div class="tap" onclick="addChecklistItemToDB()" style="background:var(--rani); color:#FFFFFF; padding:11px 15px; border-radius:12px; font-size:13px; font-weight:800;">+ Add</div>
+        </div>
+      </div>
+
+      <div class="card" id="checklistItemsContainer"></div>
+    </div>
+
+    <!-- SCREEN 14: UPGRADED DIGITAL E-INVITE STUDIO (UPLOAD CARD/VIDEO + 3 THEMES) -->
+    <div id="s14" class="screen no-nav" data-title="Digital E-Invite Studio">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:10px;">
+        <h2 class="tap" onclick="go('s06')" style="font-size:19px; color:var(--espresso);">← Digital E-Invite</h2>
+        <span class="pill pill-sage tap" onclick="go('s15')">Guest Checklist →</span>
+      </div>
+
+      <!-- Uploaded Custom Card / Video Preview Box -->
+      <div id="customMediaBox" style="display:none; margin-bottom:12px; border-radius:22px; overflow:hidden; border:2px solid var(--marigold); background:#1A0D12; position:relative; box-shadow: 0 10px 24px rgba(184,41,86,0.2);">
+        <img id="uploadedCardImg" style="width:100%; max-height:300px; object-fit:contain; display:none;" />
+        <video id="uploadedCardVideo" controls style="width:100%; max-height:300px; display:none;"></video>
+        <div style="background:#FFFFFF; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; font-weight:700; color:var(--sage);">✓ Custom Card Synced to Cloud</span>
+          <span class="tap" onclick="removeCustomCard()" style="font-size:11px; color:var(--rani); font-weight:800;">Use Built-in Template</span>
+        </div>
+      </div>
+
+      <!-- Built-in Royal E-Invite Card Preview -->
+      <div id="builtInCardBox" class="invite-preview">
+        <p style="font-size:11px; letter-spacing:2px; color:#FAD98B; font-weight:800;">॥ श्री गणेशाय नमः ॥</p>
+        <p style="font-size:11px; margin-top:6px; opacity:0.9;">Together with their families</p>
+        <h2 style="font-size:24px; margin:6px 0; color:#FAD98B;" id="inviteCoupleNames">Riya & Kabir</h2>
+        <p style="font-size:12px; opacity:0.95;" id="inviteCustomMsgPreview">Cordially invite you to celebrate their wedding</p>
+        <div style="margin:12px auto; padding:9px; border-top:1px solid rgba(229,154,36,0.5); border-bottom:1px solid rgba(229,154,36,0.5);">
+          <strong style="font-size:13px; color:#FFFFFF;" id="inviteDateText">12 February 2027</strong>
+          <p style="font-size:11px; margin-top:3px; opacity:0.9;" id="inviteVenueText">Udaipur, Rajasthan</p>
+        </div>
+        <span class="pill" style="background:rgba(255,255,255,0.18); color:#FFFFFF; font-size:10px;" id="inviteCodeBadge">Family Code: SHUBH-2027</span>
+      </div>
+
+      <!-- Upload Custom Card / Video & Theme Controls -->
+      <div class="card" style="padding:11px 13px;">
+        <div class="row" style="margin-bottom:8px;">
+          <span class="label" style="margin:0;">Upload Canva / Video Card</span>
+          <label class="pill pill-active tap" style="cursor:pointer;">
+            📤 Upload Image / Video
+            <input type="file" id="inviteFileInput" accept="image/*,video/mp4,video/quicktime" style="display:none;" onchange="handleInviteUpload(event)" />
+          </label>
+        </div>
+        <p id="uploadProgressText" style="font-size:11px; color:var(--sage); font-weight:700; display:none; margin-bottom:6px;">Uploading to Firebase...</p>
+
+        <span class="label" style="margin-top:6px;">Or Pick Built-in Card Theme</span>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="theme-chip active tap" id="themeBtn-maroon" onclick="setInviteTheme('maroon')">🌺 Rani Maroon</div>
+          <div class="theme-chip tap" id="themeBtn-gold" onclick="setInviteTheme('gold')">👑 Royal Gold</div>
+          <div class="theme-chip tap" id="themeBtn-sage" onclick="setInviteTheme('sage')">🌿 Sage Floral</div>
+        </div>
+
+        <span class="label">Invitation Message (For WhatsApp)</span>
+        <div class="input-box" style="margin-bottom:8px; padding:8px 11px;">
+          <textarea id="inviteMessageInput" rows="2" placeholder="Write custom invitation note...">Cordially invite you to celebrate their wedding</textarea>
+        </div>
+        <div class="btn-outline tap" onclick="saveInviteSettings()" style="padding:8px;">Save Card & Message ✓</div>
+      </div>
+
+      <div class="btn-primary tap" onclick="shareWhatsAppInvite()">Share Invitation via WhatsApp 📲</div>
+      <div class="btn-outline tap" onclick="go('s15')" style="margin-top:8px;">Send to Individual Guests (Checklist) →</div>
+    </div>
+
+    <!-- SCREEN 15: SENT E-INVITE CHECKLIST WITH 1-TAP WHATSAPP SEND -->
+    <div id="s15" class="screen" data-title="Sent E-Invite Checklist">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:12px;">
+        <h2 class="tap" onclick="go('s14')" style="font-size:19px; color:var(--espresso);">← E-Invite Checklist</h2>
+        <span class="pill pill-gold" id="invitePctBadge">0% Sent</span>
+      </div>
+      <div class="card" style="background:var(--cream);">
+        <div class="row"><strong style="font-size:13px;">Online Invites Dispatched</strong><strong style="font-size:13px; color:var(--rani);" id="inviteRatioText">0 / 0 Guests</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="inviteProgressFill" style="width:0%;"></div></div>
+        <p style="font-size:11px; color:var(--muted); margin-top:4px;">Tap <strong>Send WhatsApp 📲</strong> next to any guest to open their WhatsApp chat with your card & mark Delivered.</p>
+      </div>
+      <div id="inviteChecklistContainer"></div>
+    </div>
+
+    <!-- SCREEN 16: BUDGET TRACKER -->
+    <div id="s16" class="screen" data-title="Budget Tracker">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <h2 class="tap" onclick="go('s06')" style="font-size:19px; color:var(--espresso); margin-bottom:14px;">← Budget & Shagun Summary</h2>
+      <div class="hero-card">
+        <p style="font-size:11px; opacity:0.85;">Total Planned Budget</p>
+        <h2 style="font-size:26px; margin:4px 0 10px;" id="budgetDisplayTotal">₹18,50,000</h2>
+        <p style="font-size:12px; color:#FAD98B; font-weight:700;" id="budgetShagunOffset">Shagun Collected: ₹0</p>
+      </div>
+      <div class="btn-outline tap" onclick="go('s05')">Edit Total Budget →</div>
+    </div>
+
+    <!-- SCREEN 17: UNIFIED PROFILE & SETTINGS -->
+    <div id="s17" class="screen" data-title="Profile & Settings">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:14px;">
+        <h2 class="tap" onclick="go('s06')" style="font-size:20px; color:var(--espresso);">← Profile & Settings</h2>
+        <span class="pill pill-sage">Firebase Synced</span>
+      </div>
+      <div class="card row">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="avatar-lg" id="profileAvatar">PG</div>
+          <div>
+            <strong style="font-size:16px; color:var(--espresso);" id="profileName">Pratiksha Geraiya</strong>
+            <p style="font-size:12px; color:var(--muted);" id="profilePhone">+91 9825012345 • Admin</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row tap" onclick="go('s04')" style="padding:10px 0; border-bottom:1px solid #F5EDE6;">
+          <div>
+            <strong style="font-size:13px; color:var(--espresso);">🇮🇳 App Language</strong>
+            <p style="font-size:11px; color:var(--muted);">12 Indian Languages Supported</p>
+          </div>
+          <span class="pill pill-gold" id="settingsLangPill">English ▾</span>
+        </div>
+        <div class="row tap" onclick="go('s18')" style="padding:10px 0; border-bottom:1px solid #F5EDE6;">
+          <span style="font-size:13px; font-weight:600; color:var(--espresso);">👨‍👩‍👧 Family Co-Hosts (6 Logins)</span>
+          <span style="font-size:12px; color:var(--rani); font-weight:800;">Manage →</span>
+        </div>
+        <div class="row tap" onclick="go('s16')" style="padding:10px 0; border-bottom:1px solid #F5EDE6;">
+          <span style="font-size:13px; font-weight:600; color:var(--espresso);">💰 Wedding Budget Setup</span>
+          <span style="font-size:12px; color:var(--rani); font-weight:800;">Open →</span>
+        </div>
+        <div class="row tap" onclick="go('s05')" style="padding-top:10px;">
+          <span style="font-size:13px; font-weight:600; color:var(--espresso);">💍 Edit Couple & Venue Details</span>
+          <span style="font-size:12px; color:var(--rani); font-weight:800;">Edit →</span>
+        </div>
+      </div>
+      <div class="btn-outline tap" onclick="go('s02')" style="margin-top:6px;">Log Out</div>
+    </div>
+
+    <!-- SCREEN 18: FAMILY CO-HOSTS (6 MEMBERS) -->
+    <div id="s18" class="screen" data-title="Family Co-Hosts (6)">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:10px;"><h2 class="tap" onclick="go('s17')" style="font-size:19px; color:var(--espresso);">← Family Co-Hosts</h2><span class="pill pill-sage tap" onclick="go('s19')">+ Add Member</span></div>
+      <div class="hero-card" style="padding:13px 16px;">
+        <div class="row"><div><p style="font-size:11px; opacity:0.85;">Shared Family Event Code</p><h2 style="font-size:20px; letter-spacing:2px; margin-top:2px;" id="familyCodeCard">SHUBH-2027</h2></div><span class="pill tap" onclick="copyFamilyCode()" style="background:#FFFFFF; color:var(--rani); padding:5px 11px;">Copy Code</span></div>
+        <p style="font-size:11px; opacity:0.9; margin-top:5px;">Up to 6 logged-in family devices sync live in real time.</p>
+      </div>
+      <div id="familyListContainer"></div>
+    </div>
+
+    <!-- SCREEN 19: ADD FAMILY LOGIN & ROLES -->
+    <div id="s19" class="screen no-nav" data-title="Add Family Login">
+      <div class="status-bar"><span>9:41</span><span>5G • LIVE</span></div>
+      <div class="row" style="margin-bottom:14px;"><h2 style="font-size:19px; color:var(--espresso);">Add Family Login (Max 6)</h2><span class="tap" onclick="go('s18')" style="font-size:18px; color:var(--muted);">✕</span></div>
+      <div class="card">
+        <span class="label">Family Member Name</span>
+        <div class="input-box"><input id="famName" placeholder="e.g., Raydhanbhai (Papa)" /></div>
+        <span class="label">Relation</span>
+        <div class="input-box"><input id="famRelation" placeholder="e.g., Father / Brother / Maama ji" /></div>
+        <span class="label">Mobile Number</span>
+        <div class="input-box"><input id="famPhone" placeholder="+91 98251 44210" /></div>
+        <span class="label">Role</span>
+        <div class="input-box"><select id="famRole"><option value="Co-Host">Co-Host (Full Access)</option><option value="Shagun">Shagun Desk Only</option></select></div>
+        <div class="btn-primary tap" onclick="addFamilyMemberToDB()">Save Family Member ✓</div>
+      </div>
+    </div>
+
+    <!-- GLOBAL FLOATING POP-UP FOOTER NAVIGATION (5 HIGH-VALUE TABS) -->
+    <div id="globalNav" class="nav" style="display:none;">
+      <div class="nav-item tap" data-nav="home" onclick="go('s06')"><span class="nav-ico">🏠</span><span>Home</span></div>
+      <div class="nav-item tap" data-nav="guests" onclick="go('s07')"><span class="nav-ico">👥</span><span>Guests</span></div>
+      <div class="nav-pop tap" onclick="go('s11')"><div class="nav-pop-circle">+</div><span>Shagun</span></div>
+      <div class="nav-item tap" data-nav="events" onclick="go('s12')"><span class="nav-ico">📅</span><span>Events</span></div>
+      <div class="nav-item tap" data-nav="ledger" onclick="go('s10')"><span class="nav-ico">📒</span><span>Ledger</span></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc,
+      collection, addDoc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+
+    // YOUR LIVE FIREBASE CONFIGURATION
+    const firebaseConfig = {
+      apiKey: "AIzaSyCAdjHAnAAwD9uhxzuNvp_vRHGMvqq0UxI",
+      authDomain: "subharambh-415eb.firebaseapp.com",
+      projectId: "subharambh-415eb",
+      storageBucket: "subharambh-415eb.firebasestorage.app",
+      messagingSenderId: "375300208731",
+      appId: "1:375300208731:web:f4e05359aae250d744277e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    let state = {
+      userName: 'Pratiksha Geraiya',
+      userPhone: '9825012345',
+      familyCode: 'SHUBH-2027',
+      celebration: null,
+      guests: [],
+      shagun: [],
+      family: [],
+      events: [],
+      activeEventId: null
+    };
+
+    let unsubscribers = [];
+
+    const navMap = {
+      s06: 'home',
+      s07: 'guests', s15: 'guests',
+      s12: 'events', s13: 'events',
+      s10: 'ledger'
+    };
+
+    window.go = function(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (!target) return;
+      target.classList.add('active');
+      document.getElementById('currentScreenLabel').textContent = target.dataset.title || screenId;
+
+      const nav = document.getElementById('globalNav');
+      if (target.classList.contains('no-nav')) {
+        nav.style.display = 'none';
+      } else {
+        nav.style.display = 'flex';
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const activeTab = navMap[screenId];
+        if (activeTab) {
+          const tabEl = document.querySelector(`.nav-item[data-nav="${activeTab}"]`);
+          if (tabEl) tabEl.classList.add('active');
+        }
+      }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    async function seedDefaultEvents(code) {
+      const defaults = [
+        {
+          title: 'Haldi Ceremony',
+          day_tag: 'Day 1 • Morning',
+          time: '10:30 AM',
+          venue: 'Poolside Deck',
+          theme: 'Yellow Dress Code',
+          checklist: [
+            { text: 'Organic Haldi & Rosewater Bowls', done: true },
+            { text: 'Marigold Flower Shower Setup', done: false }
+          ]
+        },
+        {
+          title: 'Mehendi Ceremony',
+          day_tag: 'Day 1 • Afternoon',
+          time: '4:00 PM',
+          venue: 'Royal Lawn',
+          theme: 'Floral Theme',
+          checklist: [
+            { text: 'Book Bridal & Guest Mehendi Artists', done: true },
+            { text: 'Confirm Folk Dhol & DJ Playlist', done: false },
+            { text: 'Return Favors (Bangles & Potli Bags)', done: false }
+          ]
+        },
+        {
+          title: 'Sangeet Night',
+          day_tag: 'Day 1 • Evening',
+          time: '8:00 PM',
+          venue: 'Grand Ballroom',
+          theme: 'Glamour Theme',
+          checklist: [
+            { text: 'Final Dance Practice & Track List', done: true },
+            { text: 'Stage Lighting & Sound Check', done: false }
+          ]
+        },
+        {
+          title: 'Shubh Vivah (Wedding)',
+          day_tag: 'Day 2 • Main Event',
+          time: '7:00 PM',
+          venue: 'Main Mandap',
+          theme: 'Royal Festive',
+          checklist: [
+            { text: 'Pandit ji Samagri & Puja Items', done: true },
+            { text: 'Varmala & Baraat Band Confirmation', done: false }
+          ]
+        }
+      ];
+
+      for (const ev of defaults) {
+        await addDoc(collection(db, 'celebrations', code, 'events'), {
+          ...ev,
+          created_at: serverTimestamp()
+        });
+      }
+    }
+
+    window.loginAndSync = async function() {
+      try {
+        state.userName = document.getElementById('loginName').value.trim() || 'Pratiksha Geraiya';
+        state.userPhone = document.getElementById('loginPhone').value.trim() || '9825012345';
+        state.familyCode = (document.getElementById('loginFamilyCode').value.trim() || 'SHUBH-2027').toUpperCase();
+
+        document.getElementById('welcomeUserText').textContent = `Namaste, ${state.userName.split(' ')[0]}`;
+        document.getElementById('profileName').textContent = state.userName;
+        document.getElementById('profilePhone').textContent = `+91 ${state.userPhone} • Active`;
+        const initials = state.userName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        document.getElementById('headerAvatar').textContent = initials;
+        document.getElementById('profileAvatar').textContent = initials;
+
+        showToast('Syncing with Firebase Cloud...');
+
+        const celebRef = doc(db, 'celebrations', state.familyCode);
+        const celebSnap = await getDoc(celebRef);
+
+        if (!celebSnap.exists()) {
+          const defaultCeleb = {
+            bride_name: 'Riya',
+            groom_name: 'Kabir',
+            wedding_date: '2027-02-12',
+            city_venue: 'Udaipur, Rajasthan',
+            family_code: state.familyCode,
+            total_budget: 1850000,
+            invite_theme: 'maroon',
+            invite_message: 'Cordially invite you to celebrate their wedding',
+            invite_media_url: '',
+            invite_media_type: '',
+            created_at: serverTimestamp()
+          };
+          await setDoc(celebRef, defaultCeleb);
+          state.celebration = defaultCeleb;
+          await seedDefaultEvents(state.familyCode);
+        } else {
+          state.celebration = celebSnap.data();
+        }
+
+        const famDocRef = doc(db, 'celebrations', state.familyCode, 'family_members', state.userPhone);
+        const famDocSnap = await getDoc(famDocRef);
+        if (!famDocSnap.exists()) {
+          await setDoc(famDocRef, {
+            full_name: state.userName,
+            relation: !celebSnap.exists() ? 'Admin Host' : 'Family Co-Host',
+            phone: state.userPhone,
+            role: !celebSnap.exists() ? 'Admin' : 'Co-Host',
+            created_at: serverTimestamp()
+          });
+        }
+
+        subscribeRealtime();
+        window.go('s06');
+        showToast(`Connected to ${state.familyCode}!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Connection error: ' + err.message);
+      }
+    };
+
+    function subscribeRealtime() {
+      unsubscribers.forEach(fn => fn());
+      unsubscribers = [];
+
+      const code = state.familyCode;
+
+      const unsubCeleb = onSnapshot(doc(db, 'celebrations', code), (snap) => {
+        if (snap.exists()) {
+          state.celebration = snap.data();
+          updateUI();
+        }
+      });
+
+      const qGuests = query(collection(db, 'celebrations', code, 'guests'), orderBy('created_at', 'desc'));
+      const unsubGuests = onSnapshot(qGuests, (snap) => {
+        state.guests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateUI();
+      });
+
+      const qShagun = query(collection(db, 'celebrations', code, 'shagun_entries'), orderBy('created_at', 'desc'));
+      const unsubShagun = onSnapshot(qShagun, (snap) => {
+        state.shagun = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateUI();
+      });
+
+      const qFam = query(collection(db, 'celebrations', code, 'family_members'), orderBy('created_at', 'asc'));
+      const unsubFam = onSnapshot(qFam, (snap) => {
+        state.family = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateUI();
+      });
+
+      const qEvents = query(collection(db, 'celebrations', code, 'events'), orderBy('created_at', 'asc'));
+      const unsubEvents = onSnapshot(qEvents, async (snap) => {
+        if (snap.empty && !window._seededEvents) {
+          window._seededEvents = true;
+          await seedDefaultEvents(code);
+          return;
+        }
+        state.events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateUI();
+      });
+
+      unsubscribers = [unsubCeleb, unsubGuests, unsubShagun, unsubFam, unsubEvents];
+    }
+
+    function updateUI() {
+      const c = state.celebration;
+      if (c) {
+        document.getElementById('heroCoupleTitle').textContent = `${c.bride_name} & ${c.groom_name}’s Wedding`;
+        document.getElementById('heroDateVenue').textContent = `${c.wedding_date || ''} • ${c.city_venue || ''}`;
+        document.getElementById('heroCodeBadge').textContent = `CODE: ${c.family_code}`;
+        document.getElementById('inviteCodeBadge').textContent = `Family Code: ${c.family_code}`;
+        document.getElementById('familyCodeCard').textContent = c.family_code;
+        document.getElementById('inviteCoupleNames').textContent = `${c.bride_name} & ${c.groom_name}`;
+        document.getElementById('inviteDateText').textContent = c.wedding_date || '12 February 2027';
+        document.getElementById('inviteVenueText').textContent = c.city_venue || 'Udaipur';
+        document.getElementById('budgetDisplayTotal').textContent = `₹${Number(c.total_budget || 0).toLocaleString('en-IN')}`;
+
+        document.getElementById('editBride').value = c.bride_name;
+        document.getElementById('editGroom').value = c.groom_name;
+        if (c.wedding_date) document.getElementById('editDate').value = c.wedding_date;
+        document.getElementById('editVenue').value = c.city_venue || '';
+        document.getElementById('editBudget').value = c.total_budget || 1850000;
+
+        // Sync E-Invite Studio Theme, Message & Uploaded Media
+        const msg = c.invite_message || 'Cordially invite you to celebrate their wedding';
+        document.getElementById('inviteCustomMsgPreview').textContent = msg;
+        if (document.activeElement !== document.getElementById('inviteMessageInput')) {
+          document.getElementById('inviteMessageInput').value = msg;
+        }
+
+        const theme = c.invite_theme || 'maroon';
+        const cardBox = document.getElementById('builtInCardBox');
+        cardBox.className = 'invite-preview' + (theme === 'gold' ? ' theme-gold' : theme === 'sage' ? ' theme-sage' : '');
+        ['maroon', 'gold', 'sage'].forEach(t => {
+          document.getElementById(`themeBtn-${t}`)?.classList.toggle('active', t === theme);
+        });
+
+        const mediaBox = document.getElementById('customMediaBox');
+        const imgEl = document.getElementById('uploadedCardImg');
+        const vidEl = document.getElementById('uploadedCardVideo');
+        if (c.invite_media_url) {
+          mediaBox.style.display = 'block';
+          cardBox.style.display = 'none';
+          if (c.invite_media_type === 'video') {
+            vidEl.src = c.invite_media_url;
+            vidEl.style.display = 'block';
+            imgEl.style.display = 'none';
+          } else {
+            imgEl.src = c.invite_media_url;
+            imgEl.style.display = 'block';
+            vidEl.style.display = 'none';
+          }
+        } else {
+          mediaBox.style.display = 'none';
+          cardBox.style.display = 'block';
+        }
+      }
+
+      // Guest stats
+      const totalGuests = state.guests.reduce((sum, g) => sum + (g.member_count || 1), 0);
+      const confGuests = state.guests.filter(g => g.rsvp_status === 'Confirmed').reduce((sum, g) => sum + (g.member_count || 1), 0);
+      const pendGuests = totalGuests - confGuests;
+      document.getElementById('dashGuestCount').textContent = `${confGuests} / ${totalGuests}`;
+      document.getElementById('gStatTotal').textContent = totalGuests;
+      document.getElementById('gStatConf').textContent = confGuests;
+      document.getElementById('gStatPend').textContent = pendGuests;
+
+      // Shagun stats
+      const totalShagun = state.shagun.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const cashShagun = state.shagun.filter(x => x.shagun_type === 'Cash').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const upiShagun = totalShagun - cashShagun;
+      document.getElementById('dashShagunTotal').textContent = `₹${totalShagun.toLocaleString('en-IN')}`;
+      document.getElementById('ledgerTotalAmt').textContent = `₹${totalShagun.toLocaleString('en-IN')}`;
+      document.getElementById('ledgerCashAmt').textContent = `Cash: ₹${cashShagun.toLocaleString('en-IN')}`;
+      document.getElementById('ledgerUpiAmt').textContent = `UPI/Gift: ₹${upiShagun.toLocaleString('en-IN')}`;
+      document.getElementById('budgetShagunOffset').textContent = `Shagun Collected: ₹${totalShagun.toLocaleString('en-IN')}`;
+
+      // Family & Events summary
+      document.getElementById('dashFamilyCount').textContent = `${state.family.length} / 6 Logins`;
+      document.getElementById('eventCountBadge').textContent = `${state.events.length} Events`;
+      if (state.events.length > 0) {
+        document.getElementById('dashEventSummary').textContent = state.events.map(e => e.title).slice(0, 4).join(' • ');
+      }
+
+      window.renderGuests();
+      renderShagun();
+      renderInviteChecklist();
+      renderFamily();
+      renderEvents();
+      renderChecklistScreen();
+    }
+
+    // E-INVITE STUDIO FUNCTIONS (UPLOAD, THEMES & WHATSAPP)
+   window.handleInviteUpload = async function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const isVideo = file.type.startsWith('video/');
+      const statusEl = document.getElementById('uploadProgressText');
+
+      if (isVideo) {
+        const localUrl = URL.createObjectURL(file);
+        document.getElementById('customMediaBox').style.display = 'block';
+        document.getElementById('builtInCardBox').style.display = 'none';
+        document.getElementById('uploadedCardVideo').src = localUrl;
+        document.getElementById('uploadedCardVideo').style.display = 'block';
+        document.getElementById('uploadedCardImg').style.display = 'none';
+        showToast('Video loaded! WhatsApp share par gallery se video attach karein.');
+        return;
+      }
+
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'Compressing & syncing card to Free Cloud...';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.72);
+
+          await updateDoc(doc(db, 'celebrations', state.familyCode), {
+            invite_media_url: compressedBase64,
+            invite_media_type: 'image'
+          });
+          statusEl.style.display = 'none';
+          showToast('Invitation Card synced across all 6 phones! ✓');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    window.removeCustomCard = async function() {
+      await updateDoc(doc(db, 'celebrations', state.familyCode), {
+        invite_media_url: '',
+        invite_media_type: ''
+      });
+      showToast('Switched back to Built-in Royal Card');
+    };
+
+    window.setInviteTheme = async function(themeName) {
+      await updateDoc(doc(db, 'celebrations', state.familyCode), {
+        invite_theme: themeName,
+        invite_media_url: '',
+        invite_media_type: ''
+      });
+      showToast('Card theme updated ✓');
+    };
+
+    window.saveInviteSettings = async function() {
+      const msg = document.getElementById('inviteMessageInput').value.trim();
+      await updateDoc(doc(db, 'celebrations', state.familyCode), {
+        invite_message: msg || 'Cordially invite you to celebrate their wedding'
+      });
+      showToast('Invitation message saved ✓');
+    };
+
+    function buildWhatsAppText(guestName = '') {
+      const c = state.celebration || { bride_name: 'Riya', groom_name: 'Kabir', wedding_date: '12 Feb 2027', city_venue: 'Udaipur' };
+      const greeting = guestName ? `Namaste *${guestName}*,\n\n` : '';
+      const customNote = c.invite_message || 'Cordially invite you to celebrate their wedding';
+      const mediaLine = c.invite_media_url ? `\n\n🎁 View Digital Invitation Card:\n${c.invite_media_url}` : '';
+      return encodeURIComponent(
+        `॥ श्री गणेशाय नमः ॥\n${greeting}Together with their families,\n*${c.bride_name} & ${c.groom_name}*\n${customNote}\n\n📅 Date: ${c.wedding_date}\n📍 Venue: ${c.city_venue}${mediaLine}\n\n— Sent via Subhआरंभ`
+      );
+    }
+
+    window.shareWhatsAppInvite = function() {
+      const msg = buildWhatsAppText();
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    };
+
+    window.sendGuestWhatsAppInvite = async function(id, name, phone) {
+      const cleanPhone = (phone || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+      const msg = buildWhatsAppText(name);
+      const url = waPhone ? `https://wa.me/${waPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      window.open(url, '_blank');
+
+      await updateDoc(doc(db, 'celebrations', state.familyCode, 'guests', id), {
+        invite_status: 'Delivered',
+        invite_sent_at: new Date().toISOString()
+      });
+      showToast(`WhatsApp opened for ${name} & marked Delivered ✓`);
+    };
+
+    function renderEvents() {
+      const box = document.getElementById('eventsListContainer');
+      if (!box) return;
+      if (state.events.length === 0) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">No events yet. Tap <strong>+ Add Event</strong> below to create your first ceremony!</div>`;
+        return;
+      }
+      const pillClasses = ['pill-gold', 'pill-sage', 'pill-blush', 'pill-active', 'pill-blue'];
+      box.innerHTML = state.events.map((ev, idx) => {
+        const list = ev.checklist || [];
+        const doneCount = list.filter(i => i.done).length;
+        const pillCls = pillClasses[idx % pillClasses.length];
+        return `<div class="card tap" onclick="openEventChecklist('${ev.id}')">
+          <div class="row">
+            <span class="pill ${pillCls}">${ev.day_tag || 'Ceremony'}</span>
+            <span style="font-size:11px; color:var(--sage); font-weight:700;">✓ ${doneCount}/${list.length} Tasks →</span>
+          </div>
+          <h3 style="font-size:16px; margin:6px 0 2px; color:var(--espresso);">${ev.title}</h3>
+          <p style="font-size:12px; color:var(--muted);">${ev.time || ''} ${ev.venue ? '• ' + ev.venue : ''} ${ev.theme ? '• ' + ev.theme : ''}</p>
+        </div>`;
+      }).join('');
+    }
+
+    window.openEventChecklist = function(eventId) {
+      state.activeEventId = eventId;
+      renderChecklistScreen();
+      window.go('s13');
+    };
+
+    function renderChecklistScreen() {
+      const ev = state.events.find(e => e.id === state.activeEventId);
+      const titleEl = document.getElementById('checklistHeaderTitle');
+      const badgeEl = document.getElementById('checklistStatsBadge');
+      const box = document.getElementById('checklistItemsContainer');
+      if (!ev || !box) return;
+
+      titleEl.textContent = `← ${ev.title} Checklist`;
+      const list = ev.checklist || [];
+      const doneCount = list.filter(i => i.done).length;
+      badgeEl.textContent = `${doneCount} / ${list.length} Done`;
+
+      if (list.length === 0) {
+        box.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:12px; padding:10px 0;">No tasks yet for ${ev.title}. Add your first task above!</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map((item, idx) => `
+        <div class="check-row">
+          <div class="check-left tap" onclick="toggleChecklistItem(${idx})">
+            <span class="${item.done ? 'check-done' : 'check-open'}">${item.done ? '✓' : ''}</span>
+            <span style="${item.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${item.text}</span>
+          </div>
+          <span class="tap" onclick="deleteChecklistItem(${idx})" style="color:var(--muted); font-size:14px; padding:2px 6px;">✕</span>
+        </div>
+      `).join('');
+    }
+
+    window.addEventToDB = async function() {
+      const title = document.getElementById('newEventTitle').value.trim();
+      if (!title) return showToast('Please enter event name');
+      await addDoc(collection(db, 'celebrations', state.familyCode, 'events'), {
+        title: title,
+        day_tag: document.getElementById('newEventDay').value,
+        time: document.getElementById('newEventTime').value.trim(),
+        venue: document.getElementById('newEventVenue').value.trim(),
+        theme: document.getElementById('newEventTheme').value.trim(),
+        checklist: [],
+        created_at: serverTimestamp()
+      });
+      document.getElementById('newEventTitle').value = '';
+      document.getElementById('newEventVenue').value = '';
+      document.getElementById('newEventTheme').value = '';
+      showToast(`${title} added to Firebase!`);
+      window.go('s12');
+    };
+
+    window.addChecklistItemToDB = async function() {
+      const input = document.getElementById('newChecklistInput');
+      const text = input.value.trim();
+      if (!text) return showToast('Please write a task first');
+      const ev = state.events.find(e => e.id === state.activeEventId);
+      if (!ev) return;
+
+      const updatedList = [...(ev.checklist || []), { text: text, done: false }];
+      await updateDoc(doc(db, 'celebrations', state.familyCode, 'events', ev.id), {
+        checklist: updatedList
+      });
+      input.value = '';
+      showToast('Task added to checklist ✓');
+    };
+
+    window.toggleChecklistItem = async function(index) {
+      const ev = state.events.find(e => e.id === state.activeEventId);
+      if (!ev) return;
+      const updatedList = (ev.checklist || []).map((item, i) =>
+        i === index ? { ...item, done: !item.done } : item
+      );
+      await updateDoc(doc(db, 'celebrations', state.familyCode, 'events', ev.id), {
+        checklist: updatedList
+      });
+    };
+
+    window.deleteChecklistItem = async function(index) {
+      const ev = state.events.find(e => e.id === state.activeEventId);
+      if (!ev) return;
+      const updatedList = (ev.checklist || []).filter((_, i) => i !== index);
+      await updateDoc(doc(db, 'celebrations', state.familyCode, 'events', ev.id), {
+        checklist: updatedList
+      });
+      showToast('Task removed');
+    };
+
+    window.renderGuests = function() {
+      const q = (document.getElementById('guestSearch')?.value || '').toLowerCase();
+      const filtered = state.guests.filter(g => g.full_name.toLowerCase().includes(q) || (g.relation || '').toLowerCase().includes(q));
+      const box = document.getElementById('guestListContainer');
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">No guests yet. Tap <strong>+ Add Guest</strong> below to add your first guest!</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(g => {
+        const ini = g.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const isConf = g.rsvp_status === 'Confirmed';
+        return `<div class="card row">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="avatar">${ini}</div>
+            <div>
+              <strong style="font-size:14px;">${g.full_name}</strong>
+              <p style="font-size:11px; color:var(--muted);">${g.member_count} Guests • ${g.family_side}'s Side • ${g.invite_status}</p>
+            </div>
+          </div>
+          <span class="pill ${isConf ? 'pill-sage' : 'pill-gold'} tap" onclick="toggleGuestRsvp('${g.id}', '${g.rsvp_status}')">${g.rsvp_status}</span>
+        </div>`;
+      }).join('');
+    };
+
+    function renderShagun() {
+      const box = document.getElementById('shagunListContainer');
+      if (state.shagun.length === 0) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">No shagun entries yet. Tap <strong>+ Record Shagun</strong> to save your first entry!</div>`;
+        return;
+      }
+      box.innerHTML = state.shagun.map(s => {
+        const ini = s.guest_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        return `<div class="card row">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="avatar avatar-gold">${ini}</div>
+            <div>
+              <strong style="font-size:14px;">${s.guest_name}</strong>
+              <p style="font-size:11px; color:var(--muted);">${s.ceremony} • ${s.shagun_type} ${s.gift_note ? '• ' + s.gift_note : ''}</p>
+            </div>
+          </div>
+          <strong style="color:var(--sage); font-size:14px;">+ ₹${Number(s.amount).toLocaleString('en-IN')}</strong>
+        </div>`;
+      }).join('');
+    }
+
+    function renderInviteChecklist() {
+      const total = state.guests.length;
+      const sent = state.guests.filter(g => g.invite_status !== 'Not Sent').length;
+      const pct = total ? Math.round((sent / total) * 100) : 0;
+      document.getElementById('invitePctBadge').textContent = `${pct}% Sent`;
+      document.getElementById('inviteRatioText').textContent = `${sent} / ${total} Guests`;
+      document.getElementById('inviteProgressFill').style.width = `${pct}%`;
+
+      const box = document.getElementById('inviteChecklistContainer');
+      if (total === 0) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">Add guests first to send & track their WhatsApp E-Invites.</div>`;
+        return;
+      }
+      box.innerHTML = state.guests.map(g => {
+        const isSent = g.invite_status !== 'Not Sent';
+        const safeName = g.full_name.replace(/'/g, "\\'");
+        const safePhone = (g.phone || '').replace(/'/g, "\\'");
+        return `<div class="card row">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="${isSent ? 'check-done' : 'check-open'}">${isSent ? '✓' : ''}</span>
+            <div>
+              <strong style="font-size:13px;">${g.full_name}</strong>
+              <p style="font-size:11px; color:var(--muted);">${g.phone || 'No phone'} • ${g.invite_status}</p>
+            </div>
+          </div>
+          <span class="pill ${isSent ? 'pill-sage' : 'pill-active'} tap" onclick="sendGuestWhatsAppInvite('${g.id}', '${safeName}', '${safePhone}')">${isSent ? 'Sent ✓' : 'Send WhatsApp 📲'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderFamily() {
+      const box = document.getElementById('familyListContainer');
+      box.innerHTML = state.family.map(f => {
+        const ini = f.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        return `<div class="card row" style="padding:10px 13px; margin-bottom:8px;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="avatar">${ini}<span class="online-dot"></span></div>
+            <div><strong style="font-size:13px;">${f.full_name}</strong><p style="font-size:10px; color:var(--muted);">+91 ${f.phone} • ${f.relation || f.role}</p></div>
+          </div>
+          <span class="pill pill-active">${f.role}</span>
+        </div>`;
+      }).join('');
+    }
+
+    window.saveCelebrationDetails = async function() {
+      if (!state.celebration) return;
+      const updates = {
+        bride_name: document.getElementById('editBride').value.trim() || 'Riya',
+        groom_name: document.getElementById('editGroom').value.trim() || 'Kabir',
+        wedding_date: document.getElementById('editDate').value,
+        city_venue: document.getElementById('editVenue').value.trim(),
+        total_budget: Number(document.getElementById('editBudget').value) || 1850000
+      };
+      await updateDoc(doc(db, 'celebrations', state.familyCode), updates);
+      showToast('Wedding details updated in Firebase!');
+      window.go('s06');
+    };
+
+    window.addGuestToDB = async function() {
+      const name = document.getElementById('newGuestName').value.trim();
+      if (!name) return showToast('Please enter guest name');
+      await addDoc(collection(db, 'celebrations', state.familyCode, 'guests'), {
+        full_name: name,
+        phone: document.getElementById('newGuestPhone').value.trim(),
+        family_side: document.getElementById('newGuestSide').value,
+        relation: document.getElementById('newGuestRelation').value.trim(),
+        member_count: Number(document.getElementById('newGuestCount').value) || 1,
+        rsvp_status: document.getElementById('newGuestRsvp').value,
+        invite_status: 'Not Sent',
+        created_at: serverTimestamp()
+      });
+      document.getElementById('newGuestName').value = '';
+      showToast('Guest saved to Firebase!');
+      window.go('s07');
+    };
+
+    window.toggleGuestRsvp = async function(id, current) {
+      const next = current === 'Confirmed' ? 'Pending' : 'Confirmed';
+      await updateDoc(doc(db, 'celebrations', state.familyCode, 'guests', id), { rsvp_status: next });
+      showToast(`Status updated to ${next}`);
+    };
+
+    window.saveShagunToDB = async function() {
+      const guestName = document.getElementById('shagunGuestName').value.trim();
+      const amount = Number(document.getElementById('shagunAmount').value) || 0;
+      if (!guestName) return showToast('Please enter guest name');
+      await addDoc(collection(db, 'celebrations', state.familyCode, 'shagun_entries'), {
+        guest_name: guestName,
+        shagun_type: document.getElementById('shagunType').value,
+        amount: amount,
+        family_side: document.getElementById('shagunSide').value,
+        ceremony: document.getElementById('shagunCeremony').value,
+        gift_note: document.getElementById('shagunNote').value.trim(),
+        recorded_by: state.userName,
+        created_at: serverTimestamp()
+      });
+      document.getElementById('shagunGuestName').value = '';
+      document.getElementById('shagunNote').value = '';
+      showToast(`₹${amount.toLocaleString('en-IN')} Shagun saved!`);
+      window.go('s10');
+    };
+
+    window.addFamilyMemberToDB = async function() {
+      if (state.family.length >= 6) return showToast('Maximum 6 family logins reached!');
+      const name = document.getElementById('famName').value.trim();
+      const phone = document.getElementById('famPhone').value.trim();
+      if (!name || !phone) return showToast('Enter name & mobile number');
+      await addDoc(collection(db, 'celebrations', state.familyCode, 'family_members'), {
+        full_name: name,
+        relation: document.getElementById('famRelation').value.trim(),
+        phone: phone,
+        role: document.getElementById('famRole').value,
+        created_at: serverTimestamp()
+      });
+      document.getElementById('famName').value = '';
+      document.getElementById('famPhone').value = '';
+      showToast('Family Co-Host added!');
+      window.go('s18');
+    };
+
+    window.copyFamilyCode = function() {
+      navigator.clipboard?.writeText(state.familyCode);
+      showToast(`Code ${state.familyCode} copied! Share with family.`);
+    };
+
+    window.selectLang = function(el, langName) {
+      document.querySelectorAll('.lang-tile').forEach(t => {
+        t.classList.remove('selected');
+        t.querySelector('strong').style.color = 'var(--espresso)';
+        const dot = t.querySelector('.radio-dot');
+        dot.classList.remove('active');
+        dot.textContent = '';
+      });
+      el.classList.add('selected');
+      el.querySelector('strong').style.color = 'var(--rani)';
+      const dot = el.querySelector('.radio-dot');
+      dot.classList.add('active');
+      dot.textContent = '✓';
+      document.getElementById('langContinueBtn').textContent = `Save ${langName} →`;
+      document.getElementById('settingsLangPill').textContent = `${langName} ▾`;
+    };
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+</body>
+</html>
