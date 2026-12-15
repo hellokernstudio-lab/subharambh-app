@@ -976,23 +976,29 @@
         document.getElementById('heroCodeBadge').textContent = `CODE: ${c.family_code}`;
         document.getElementById('inviteCodeBadge').textContent = `Family Code: ${c.family_code}`;
         document.getElementById('familyCodeCard').textContent = c.family_code;
-        document.getElementById('inviteCoupleNames').textContent = `${c.bride_name} & ${c.groom_name}`;
-        document.getElementById('inviteDateText').textContent = c.wedding_date || '12 February 2027';
-        document.getElementById('inviteVenueText').textContent = c.city_venue || 'Udaipur';
-        document.getElementById('budgetDisplayTotal').textContent = `₹${Number(c.total_budget || 0).toLocaleString('en-IN')}`;
+    const elCouple = document.getElementById('inviteCoupleNames');
+        if (elCouple) elCouple.textContent = `${c.bride_name} & ${c.groom_name}`;
+        const elDate = document.getElementById('inviteDateText');
+        if (elDate) elDate.textContent = c.wedding_date || '16 Feb 2027';
+        const elVenue = document.getElementById('inviteVenueText');
+        if (elVenue) elVenue.textContent = c.city_venue || 'Rajkot';
+        document.getElementById('budgetDisplayTotal').textContent = '₹' + Number(c.total_budget || 0).toLocaleString('en-IN');
 
-        document.getElementById('editBride').value = c.bride_name;
-        document.getElementById('editGroom').value = c.groom_name;
+        document.getElementById('editBride').value = c.bride_name || '';
+        document.getElementById('editGroom').value = c.groom_name || '';
         if (c.wedding_date) document.getElementById('editDate').value = c.wedding_date;
         document.getElementById('editVenue').value = c.city_venue || '';
-        document.getElementById('editBudget').value = c.total_budget || 1850000;
+        document.getElementById('editBudget').value = c.total_budget || 0;
 
         // Sync E-Invite Studio Theme, Message & Uploaded Media
-        const msg = c.invite_message || 'Cordially invite you to celebrate their wedding';
-        document.getElementById('inviteCustomMsgPreview').textContent = msg;
-        if (document.activeElement !== document.getElementById('inviteMessageInput')) {
-          document.getElementById('inviteMessageInput').value = msg;
+        const msg = c.invite_message || 'Cordially invite you to our wedding celebrations!';
+        const elPrev = document.getElementById('inviteCustomMsgPreview');
+        if (elPrev) elPrev.textContent = msg;
+        const elInput = document.getElementById('inviteMessageInput');
+        if (elInput && document.activeElement !== elInput) {
+          elInput.value = msg;
         }
+      }
 
         const theme = c.invite_theme || 'maroon';
         const cardBox = document.getElementById('builtInCardBox');
