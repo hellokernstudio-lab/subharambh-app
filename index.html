@@ -735,9 +735,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc,
-      collection, addDoc, onSnapshot, query, orderBy, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+    doc, getDoc, setDoc, updateDoc,
+    collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, deleteDoc
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
     import {
       getStorage, ref, uploadBytes, getDownloadURL
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
@@ -752,7 +753,12 @@
       appId: "1:375300208731:web:f4e05359aae250d744277e"
     };
 
-    const app = initializeApp(firebaseConfig);
+   const db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+  });
+
+  window.addEventListener('online', () => { if (typeof showToast === 'function') showToast('🟢 Online — Data cloud par sync ho raha hai'); });
+  window.addEventListener('offline', () => { if (typeof showToast === 'function') showToast('🟠 Offline Mode — Data phone mein save hoga'); });
     const db = getFirestore(app);
     const storage = getStorage(app);
 
@@ -1216,226 +1222,235 @@
       `).join('');
     }
 
-    window.addEventToDB = async function() {
-      const title = document.getElementById('newEventTitle').value.trim();
-      if (!title) return showToast('Please enter event name');
-      await addDoc(collection(db, 'celebrations', state.familyCode, 'events'), {
-        title: title,
-        day_tag: document.getElementById('newEventDay').value,
-        time: document.getElementById('newEventTime').value.trim(),
-        venue: document.getElementById('newEventVenue').value.trim(),
-        theme: document.getElementById('newEventTheme').value.trim(),
-        checklist: [],
-        created_at: serverTimestamp()
-      });
-      document.getElementById('newEventTitle').value = '';
-      document.getElementById('newEventVenue').value = '';
-      document.getElementById('newEventTheme').value = '';
-      showToast(`${title} added to Firebase!`);
-      window.go('s12');
+    window.addEventToDB = function() {
+    const title = document.getElementById('newEventTitle').value.trim();
+    if (!title) return showToast('Please enter event name');
+    const newEv = {
+      id: 'local_' + Date.now(),
+      title: title,
+      day_tag: document.getElementById('newEventDay').value,
+      time: document.getElementById('newEventTime').value.trim(),
+      venue: document.getElementById('newEventVenue').value.trim(),
+      theme: document.getElementById('newEventTheme').value.trim(),
+      checklist: [],
+      created_at: new Date().toISOString()
     };
+    state.events.push(newEv);
+    localStorage.setItem('subharambh_offline_backup', JSON.stringify(state));
+    updateUI();
+    addDoc(collection(db, 'celebrations', state.familyCode, 'events'), {
+      ...newEv,
+      created_at: serverTimestamp()
+    }).catch(e => console.warn('Offline queued:', e));
+    document.getElementById('newEventTitle').value = '';
+    document.getElementById('newEventTime').value = '';
+    document.getElementById('newEventVenue').value = '';
+    document.getElementById('newEventTheme').value = '';
+    showToast(`${title} saved!`);
+    window.go('s12');
+  };
 
-    window.addChecklistItemToDB = async function() {
-      const input = document.getElementById('newChecklistInput');
-      const text = input.value.trim();
-      if (!text) return showToast('Please write a task first');
-      const ev = state.events.find(e => e.id === state.activeEventId);
-      if (!ev) return;
-
-      const updatedList = [...(ev.checklist || []), { text: text, done: false }];
-      await updateDoc(doc(db, 'celebrations', state.familyCode, 'events', ev.id), {
-        checklist: updatedList
-      });
-      input.value = '';
-      showToast('Task added to checklist ✓');
-    };
-
-    window.toggleChecklistItem = async function(index) {
-      const ev = state.events.find(e => e.id === state.activeEventId);
-      if (!ev) return;
-      const updatedList = (ev.checklist || []).map((item, i) =>
-        i === index ? { ...item, done: !item.done } : item
-      );
-      await updateDoc(doc(db, 'celebrations', state.familyCode, 'events', ev.id), {
-        checklist: updatedList
-      });
-    };
-
-    window.deleteChecklistItem = async function(index) {
-      const ev = state.events.find(e => e.id === state.activeEventId);
-      if (!ev) return;
-      const updatedList = (ev.checklist || []).filter((_, i) => i !== index);
-      await updateDoc(doc(db, 'celebrations', state.familyCode, 'events', ev.id), {
-        checklist: updatedList
-      });
-      showToast('Task removed');
-    };
-
-    window.renderGuests = function() {
-      const q = (document.getElementById('guestSearch')?.value || '').toLowerCase();
-      const filtered = state.guests.filter(g => g.full_name.toLowerCase().includes(q) || (g.relation || '').toLowerCase().includes(q));
-      const box = document.getElementById('guestListContainer');
-      if (filtered.length === 0) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">No guests yet. Tap <strong>+ Add Guest</strong> below to add your first guest!</div>`;
-        return;
-      }
-      box.innerHTML = filtered.map(g => {
-        const ini = g.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        const isConf = g.rsvp_status === 'Confirmed';
-        return `<div class="card row">
-          <div style="display:flex; gap:10px; align-items:center;">
-            <div class="avatar">${ini}</div>
-            <div>
-              <strong style="font-size:14px;">${g.full_name}</strong>
-              <p style="font-size:11px; color:var(--muted);">${g.member_count} Guests • ${g.family_side}'s Side • ${g.invite_status}</p>
-            </div>
-          </div>
-          <span class="pill ${isConf ? 'pill-sage' : 'pill-gold'} tap" onclick="toggleGuestRsvp('${g.id}', '${g.rsvp_status}')">${g.rsvp_status}</span>
-        </div>`;
-      }).join('');
-    };
-
-    function renderShagun() {
-      const box = document.getElementById('shagunListContainer');
-      if (state.shagun.length === 0) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">No shagun entries yet. Tap <strong>+ Record Shagun</strong> to save your first entry!</div>`;
-        return;
-      }
-      box.innerHTML = state.shagun.map(s => {
-        const ini = s.guest_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        return `<div class="card row">
-          <div style="display:flex; gap:10px; align-items:center;">
-            <div class="avatar avatar-gold">${ini}</div>
-            <div>
-              <strong style="font-size:14px;">${s.guest_name}</strong>
-              <p style="font-size:11px; color:var(--muted);">${s.ceremony} • ${s.shagun_type} ${s.gift_note ? '• ' + s.gift_note : ''}</p>
-            </div>
-          </div>
-          <strong style="color:var(--sage); font-size:14px;">+ ₹${Number(s.amount).toLocaleString('en-IN')}</strong>
-        </div>`;
-      }).join('');
+  window.renderGuests = function() {
+    const box = document.getElementById('guestListContainer');
+    const q = (document.getElementById('guestSearchInput')?.value || '').toLowerCase();
+    const filtered = state.guests.filter(g =>
+      (g.full_name || '').toLowerCase().includes(q) ||
+      (g.family_side || '').toLowerCase().includes(q) ||
+      (g.relation || '').toLowerCase().includes(q)
+    );
+    if (filtered.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px; padding:24px;">No guests found. Tap <strong>+ Add Guest</strong> to build your list!</div>`;
+      return;
     }
-
-    function renderInviteChecklist() {
-      const total = state.guests.length;
-      const sent = state.guests.filter(g => g.invite_status !== 'Not Sent').length;
-      const pct = total ? Math.round((sent / total) * 100) : 0;
-      document.getElementById('invitePctBadge').textContent = `${pct}% Sent`;
-      document.getElementById('inviteRatioText').textContent = `${sent} / ${total} Guests`;
-      document.getElementById('inviteProgressFill').style.width = `${pct}%`;
-
-      const box = document.getElementById('inviteChecklistContainer');
-      if (total === 0) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">Add guests first to send & track their WhatsApp E-Invites.</div>`;
-        return;
-      }
-      box.innerHTML = state.guests.map(g => {
-        const isSent = g.invite_status !== 'Not Sent';
-        const safeName = g.full_name.replace(/'/g, "\\'");
-        const safePhone = (g.phone || '').replace(/'/g, "\\'");
-        return `<div class="card row">
-          <div style="display:flex; gap:10px; align-items:center;">
-            <span class="${isSent ? 'check-done' : 'check-open'}">${isSent ? '✓' : ''}</span>
-            <div>
-              <strong style="font-size:13px;">${g.full_name}</strong>
-              <p style="font-size:11px; color:var(--muted);">${g.phone || 'No phone'} • ${g.invite_status}</p>
-            </div>
+    box.innerHTML = filtered.map(g => {
+      const isConf = g.rsvp_status === 'Confirmed';
+      const ini = (g.full_name || 'G').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `<div class="card row">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="avatar">${ini}</div>
+          <div>
+            <strong style="font-size:14px;">${g.full_name}</strong>
+            <p style="font-size:11px; color:var(--muted);">${g.member_count || 1} Guests • ${g.family_side || ''} ${g.relation ? '(' + g.relation + ')' : ''}</p>
           </div>
-          <span class="pill ${isSent ? 'pill-sage' : 'pill-active'} tap" onclick="sendGuestWhatsAppInvite('${g.id}', '${safeName}', '${safePhone}')">${isSent ? 'Sent ✓' : 'Send WhatsApp 📲'}</span>
-        </div>`;
-      }).join('');
-    }
+        </div>
+        <span class="pill ${isConf ? 'pill-sage' : 'pill-gold'} tap" onclick="toggleGuestRsvp('${g.id}', '${g.rsvp_status}')">${g.rsvp_status}</span>
+      </div>`;
+    }).join('');
+  };
 
-    function renderFamily() {
-      const box = document.getElementById('familyListContainer');
-      box.innerHTML = state.family.map(f => {
-        const ini = f.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        return `<div class="card row" style="padding:10px 13px; margin-bottom:8px;">
-          <div style="display:flex; gap:10px; align-items:center;">
-            <div class="avatar">${ini}<span class="online-dot"></span></div>
-            <div><strong style="font-size:13px;">${f.full_name}</strong><p style="font-size:10px; color:var(--muted);">+91 ${f.phone} • ${f.relation || f.role}</p></div>
+  function renderShagun() {
+    const box = document.getElementById('shagunListContainer');
+    if (state.shagun.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px; padding:24px;">No shagun entries yet. Tap <strong>+ Record Shagun</strong> to save your first entry!</div>`;
+      return;
+    }
+    box.innerHTML = state.shagun.map(s => {
+      const ini = (s.guest_name || 'S').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `<div class="card row">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="avatar avatar-gold">${ini}</div>
+          <div>
+            <strong style="font-size:14px;">${s.guest_name}</strong>
+            <p style="font-size:11px; color:var(--muted);">${s.ceremony || ''} • ${s.shagun_type || ''} ${s.gift_note ? '(' + s.gift_note + ')' : ''}</p>
           </div>
-          <span class="pill pill-active">${f.role}</span>
-        </div>`;
-      }).join('');
+        </div>
+        <strong style="color:var(--sage); font-size:15px;">₹${Number(s.amount || 0).toLocaleString('en-IN')}</strong>
+      </div>`;
+    }).join('');
+  }
+
+  function renderInviteChecklist() {
+    const box = document.getElementById('inviteChecklistContainer');
+    if (!box) return;
+    if (state.guests.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">Add guests first to send WhatsApp invites.</div>`;
+      return;
     }
+    box.innerHTML = state.guests.map(g => {
+      const sent = g.invite_status === 'Sent';
+      return `<div class="card row">
+        <div>
+          <strong style="font-size:14px;">${g.full_name}</strong>
+          <p style="font-size:11px; color:var(--muted);">${g.phone || 'No phone'} • ${g.family_side || ''}</p>
+        </div>
+        <button class="btn ${sent ? 'btn-sage' : 'btn-outline'}" style="width:auto; padding:8px 12px; font-size:12px;" onclick="sendWhatsAppToGuest('${g.id}', '${g.full_name}', '${g.phone || ''}')">
+          ${sent ? '✓ Sent' : '📲 Send'}
+        </button>
+      </div>`;
+    }).join('');
+  }
 
-    window.saveCelebrationDetails = async function() {
-      if (!state.celebration) return;
-      const updates = {
-        bride_name: document.getElementById('editBride').value.trim() || 'Riya',
-        groom_name: document.getElementById('editGroom').value.trim() || 'Kabir',
-        wedding_date: document.getElementById('editDate').value,
-        city_venue: document.getElementById('editVenue').value.trim(),
-        total_budget: Number(document.getElementById('editBudget').value) || 1850000
-      };
-      await updateDoc(doc(db, 'celebrations', state.familyCode), updates);
-      showToast('Wedding details updated in Firebase!');
-      window.go('s06');
+  function renderFamily() {
+    const box = document.getElementById('familyMembersList');
+    if (!box) return;
+    if (state.family.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">No family co-hosts added yet.</div>`;
+      return;
+    }
+    box.innerHTML = state.family.map(f => {
+      const ini = (f.full_name || 'F').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `<div class="card row">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="avatar">${ini}</div>
+          <div>
+            <strong style="font-size:14px;">${f.full_name}</strong>
+            <p style="font-size:11px; color:var(--muted);">${f.role || 'Co-Host'} • ${f.phone || ''}</p>
+          </div>
+        </div>
+        <span class="pill pill-sage">Active</span>
+      </div>`;
+    }).join('');
+  }
+
+  window.saveCelebrationDetails = function() {
+    const updates = {
+      bride_name: document.getElementById('editBride').value.trim() || 'Bride',
+      groom_name: document.getElementById('editGroom').value.trim() || 'Groom',
+      wedding_date: document.getElementById('editDate').value,
+      city_venue: document.getElementById('editVenue').value.trim() || 'Venue',
+      total_budget: Number(document.getElementById('editBudget').value) || 1850000
     };
+    state.celebration = { ...(state.celebration || {}), ...updates };
+    localStorage.setItem('subharambh_offline_backup', JSON.stringify(state));
+    updateUI();
+    updateDoc(doc(db, 'celebrations', state.familyCode), updates).catch(e => console.warn('Offline queued:', e));
+    showToast('Wedding details updated!');
+    window.go('s06');
+  };
 
-    window.addGuestToDB = async function() {
-      const name = document.getElementById('newGuestName').value.trim();
-      if (!name) return showToast('Please enter guest name');
-      await addDoc(collection(db, 'celebrations', state.familyCode, 'guests'), {
-        full_name: name,
-        phone: document.getElementById('newGuestPhone').value.trim(),
-        family_side: document.getElementById('newGuestSide').value,
-        relation: document.getElementById('newGuestRelation').value.trim(),
-        member_count: Number(document.getElementById('newGuestCount').value) || 1,
-        rsvp_status: document.getElementById('newGuestRsvp').value,
-        invite_status: 'Not Sent',
-        created_at: serverTimestamp()
-      });
-      document.getElementById('newGuestName').value = '';
-      showToast('Guest saved to Firebase!');
-      window.go('s07');
+  window.addGuestToDB = function() {
+    const name = document.getElementById('newGuestName').value.trim();
+    if (!name) return showToast('Please enter guest name');
+    const newGuest = {
+      id: 'local_' + Date.now(),
+      full_name: name,
+      phone: document.getElementById('newGuestPhone').value.trim(),
+      family_side: document.getElementById('newGuestSide').value,
+      relation: document.getElementById('newGuestRelation').value.trim(),
+      member_count: Number(document.getElementById('newGuestCount').value) || 1,
+      rsvp_status: document.getElementById('newGuestRsvp').value,
+      invite_status: 'Not Sent',
+      created_at: new Date().toISOString()
     };
+    state.guests.unshift(newGuest);
+    localStorage.setItem('subharambh_offline_backup', JSON.stringify(state));
+    updateUI();
+    addDoc(collection(db, 'celebrations', state.familyCode, 'guests'), {
+      ...newGuest,
+      created_at: serverTimestamp()
+    }).catch(e => console.warn('Offline queued:', e));
+    document.getElementById('newGuestName').value = '';
+    showToast('Guest saved!');
+    window.go('s07');
+  };
 
-    window.toggleGuestRsvp = async function(id, current) {
-      const next = current === 'Confirmed' ? 'Pending' : 'Confirmed';
-      await updateDoc(doc(db, 'celebrations', state.familyCode, 'guests', id), { rsvp_status: next });
-      showToast(`Status updated to ${next}`);
+  window.toggleGuestRsvp = function(id, current) {
+    const next = current === 'Confirmed' ? 'Pending' : 'Confirmed';
+    const item = state.guests.find(g => g.id === id);
+    if (item) item.rsvp_status = next;
+    localStorage.setItem('subharambh_offline_backup', JSON.stringify(state));
+    updateUI();
+    if (!String(id).startsWith('local_')) {
+      updateDoc(doc(db, 'celebrations', state.familyCode, 'guests', id), { rsvp_status: next }).catch(() => {});
+    }
+    showToast(`Status updated to ${next}`);
+  };
+
+  window.saveShagunToDB = function() {
+    const guestName = document.getElementById('shagunGuestName').value.trim();
+    const amount = Number(document.getElementById('shagunAmount').value) || 0;
+    if (!guestName) return showToast('Please enter guest name');
+    const newShagun = {
+      id: 'local_' + Date.now(),
+      guest_name: guestName,
+      shagun_type: document.getElementById('shagunType').value,
+      amount: amount,
+      family_side: document.getElementById('shagunSide').value,
+      ceremony: document.getElementById('shagunCeremony').value,
+      gift_note: document.getElementById('shagunNote').value.trim(),
+      recorded_by: state.userName,
+      created_at: new Date().toISOString()
     };
+    state.shagun.unshift(newShagun);
+    localStorage.setItem('subharambh_offline_backup', JSON.stringify(state));
+    updateUI();
+    addDoc(collection(db, 'celebrations', state.familyCode, 'shagun_entries'), {
+      ...newShagun,
+      created_at: serverTimestamp()
+    }).catch(e => console.warn('Offline queued:', e));
+    document.getElementById('shagunGuestName').value = '';
+    document.getElementById('shagunAmount').value = '';
+    document.getElementById('shagunNote').value = '';
+    showToast(`₹${amount.toLocaleString('en-IN')} Shagun saved!`);
+    window.go('s10');
+  };
 
-    window.saveShagunToDB = async function() {
-      const guestName = document.getElementById('shagunGuestName').value.trim();
-      const amount = Number(document.getElementById('shagunAmount').value) || 0;
-      if (!guestName) return showToast('Please enter guest name');
-      await addDoc(collection(db, 'celebrations', state.familyCode, 'shagun_entries'), {
-        guest_name: guestName,
-        shagun_type: document.getElementById('shagunType').value,
-        amount: amount,
-        family_side: document.getElementById('shagunSide').value,
-        ceremony: document.getElementById('shagunCeremony').value,
-        gift_note: document.getElementById('shagunNote').value.trim(),
-        recorded_by: state.userName,
-        created_at: serverTimestamp()
-      });
-      document.getElementById('shagunGuestName').value = '';
-      document.getElementById('shagunNote').value = '';
-      showToast(`₹${amount.toLocaleString('en-IN')} Shagun saved!`);
-      window.go('s10');
+  window.addFamilyMemberToDB = function() {
+    if (state.family.length >= 6) return showToast('Maximum 6 family logins reached!');
+    const name = document.getElementById('famName').value.trim();
+    const phone = document.getElementById('famPhone').value.trim();
+    if (!name || !phone) return showToast('Enter name & mobile number');
+    const newFam = {
+      id: 'local_' + Date.now(),
+      full_name: name,
+      relation: document.getElementById('famRelation').value.trim(),
+      phone: phone,
+      role: document.getElementById('famRole').value,
+      created_at: new Date().toISOString()
     };
-
-    window.addFamilyMemberToDB = async function() {
-      if (state.family.length >= 6) return showToast('Maximum 6 family logins reached!');
-      const name = document.getElementById('famName').value.trim();
-      const phone = document.getElementById('famPhone').value.trim();
-      if (!name || !phone) return showToast('Enter name & mobile number');
-      await addDoc(collection(db, 'celebrations', state.familyCode, 'family_members'), {
-        full_name: name,
-        relation: document.getElementById('famRelation').value.trim(),
-        phone: phone,
-        role: document.getElementById('famRole').value,
-        created_at: serverTimestamp()
-      });
-      document.getElementById('famName').value = '';
-      document.getElementById('famPhone').value = '';
-      showToast('Family Co-Host added!');
-      window.go('s18');
-    };
-
+    state.family.push(newFam);
+    localStorage.setItem('subharambh_offline_backup', JSON.stringify(state));
+    updateUI();
+    addDoc(collection(db, 'celebrations', state.familyCode, 'family_members'), {
+      ...newFam,
+      created_at: serverTimestamp()
+    }).catch(e => console.warn('Offline queued:', e));
+    document.getElementById('famName').value = '';
+    document.getElementById('famPhone').value = '';
+    document.getElementById('famRelation').value = '';
+    showToast('Family Co-Host added!');
+    window.go('s18');
+  };
     window.copyFamilyCode = function() {
       navigator.clipboard?.writeText(state.familyCode);
       showToast(`Code ${state.familyCode} copied! Share with family.`);
