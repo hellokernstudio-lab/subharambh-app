@@ -57,7 +57,6 @@
 
     .serif { font-family: 'Cormorant Garamond', serif; }
 
-    /* Top Status Bar */
     .status-strip {
       display: flex;
       justify-content: space-between;
@@ -736,12 +735,12 @@
       <div id="checklistItemsContainer"></div>
     </div>
 
-    <!-- SCREEN S18: SETTINGS & FAMILY CO-HOSTS -->
+    <!-- SCREEN S18: SETTINGS, DATA EXTRACT & FAMILY CO-HOSTS -->
     <div id="s18" class="screen">
       <div class="row" style="margin-bottom:10px;">
         <div>
-          <h2>Settings &amp; Family Sync</h2>
-          <p class="sub" style="margin-bottom:0;">Wedding profile, backup &amp; 6 family logins</p>
+          <h2>Settings &amp; Data</h2>
+          <p class="sub" style="margin-bottom:0;">Wedding profile, data extract &amp; 6 family logins</p>
         </div>
         <button class="pill pill-crimson tap" style="border:none; cursor:pointer;" onclick="go('s06')">✕ Back</button>
       </div>
@@ -762,7 +761,18 @@
         <button class="btn btn-primary tap" style="padding:10px; font-size:13px;" onclick="go('s19')">✏️ Edit Couple Names, Date, Venue &amp; Budget</button>
       </div>
 
-      <!-- 2. 6 Family Co-Host Logins -->
+      <!-- 2. Extract Data (PDF / Excel / JSON) -->
+      <div class="card">
+        <strong style="font-size:14px; color:var(--crimson); display:block; margin-bottom:4px;">📤 Extract &amp; Export Wedding Data</strong>
+        <p style="font-size:11.5px; color:var(--muted); margin-bottom:12px;">Guest list, Shagun ledger aur Events ko report ya backup ke roop mein nikalein</p>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn btn-primary tap" style="font-size:12px; padding:10px;" onclick="exportFullReportPDF()">📄 Export PDF Report</button>
+          <button class="btn btn-sage tap" style="font-size:12px; padding:10px;" onclick="exportExcelCSV()">📊 Export Excel (.CSV)</button>
+        </div>
+        <button class="btn btn-outline tap" style="font-size:12px; padding:10px;" onclick="exportBackupJSON()">💾 Download Offline Backup (.JSON)</button>
+      </div>
+
+      <!-- 3. 6 Family Co-Host Logins -->
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <strong style="font-size:14px; color:var(--crimson);">👨‍👩‍👧‍👦 6 Family Co-Host Logins</strong>
@@ -791,12 +801,12 @@
 
       <div id="familyMembersList"></div>
 
-      <!-- 3. Data Backup & Account Controls -->
+      <!-- 4. Separate Switch Code & Logout Controls -->
       <div class="card">
-        <strong style="font-size:14px; display:block; margin-bottom:8px;">⚙️ App Data &amp; Account</strong>
+        <strong style="font-size:14px; display:block; margin-bottom:10px;">🔐 Account &amp; Workspace Session</strong>
         <div class="grid-2">
-          <button class="btn btn-outline tap" style="font-size:12px; padding:10px;" onclick="exportBackupJSON()">💾 Download Backup</button>
-          <button class="btn btn-outline tap" style="font-size:12px; padding:10px; color:#BE123C; border-color:#FECDD3;" onclick="logoutWorkspace()">🚪 Switch / Logout</button>
+          <button class="btn btn-outline tap" style="font-size:12.5px; padding:10px;" onclick="switchFamilyCode()">🔄 Switch Code</button>
+          <button class="btn tap" style="font-size:12.5px; padding:10px; background:#FFF1F2; color:#BE123C; border:1px solid #FECDD3;" onclick="logoutAccount()">🚪 Logout</button>
         </div>
       </div>
     </div>
@@ -833,7 +843,7 @@
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     });
 
-    const STORAGE_KEY = 'subharambh_offline_v7';
+    const STORAGE_KEY = 'subharambh_offline_v8';
 
     let state = {
       userName: 'Pratiksha Geraiya',
@@ -1383,7 +1393,7 @@
       renderEvents();
     };
 
-    // SETTINGS & FAMILY CO-HOSTS
+    // SETTINGS, EXPORT & FAMILY CO-HOSTS
     function renderFamily() {
       const box = document.getElementById('familyMembersList');
       if (!box) return;
@@ -1453,22 +1463,111 @@
     window.shareFamilyCodeWhatsApp = function() {
       const c = state.celebration || {};
       const msg = encodeURIComponent(
-        `🪔 *Subhआरंभ Family Login* 🪔\n\nJoin our wedding workspace for *${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*:\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
+        `🪔 *Subhआरंभ Family Login* 🪔\n\nJoin our wedding planning workspace for *${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*:\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
       );
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     };
 
+    // EXTRACT DATA: PDF REPORT
+    window.exportFullReportPDF = function() {
+      const win = window.open('', '_blank');
+      if (!win) return showToast('Please allow popups to generate PDF');
+      const c = state.celebration || {};
+      const d = win.document;
+      d.title = `SubhArambh_${state.familyCode}_Report`;
+      d.body.style.cssText = 'font-family:Arial,sans-serif;padding:24px;color:#222;line-height:1.5;';
+
+      const totalShagun = state.shagun.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+      const totalHeads = state.guests.reduce((sum, g) => sum + Number(g.member_count || 1), 0);
+
+      const wrap = d.createElement('div');
+      wrap.innerHTML = [
+        '<h1 style="color:#B23A48;margin-bottom:4px;">Subhआरंभ — Wedding Summary Report</h1>',
+        '<p style="color:#555;margin-top:0;"><strong>' + (c.bride_name || 'Bride') + ' &amp; ' + (c.groom_name || 'Groom') + '</strong> | Date: ' + (c.wedding_date || '') + ' | Venue: ' + (c.city_venue || '') + ' | Code: ' + state.familyCode + '</p>',
+        '<hr style="border:1px solid #ddd;margin:16px 0;" />',
+        '<h2 style="color:#8E2835;">1. Guest Directory (' + state.guests.length + ' Families / ' + totalHeads + ' Heads)</h2>',
+        '<table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">',
+        '<tr style="background:#FAF6F0;"><th>Name</th><th>Side</th><th>Relation</th><th>Members</th><th>RSVP</th><th>Phone</th></tr>',
+        state.guests.map(g => '<tr><td>' + (g.full_name || '') + '</td><td>' + (g.family_side || '') + '</td><td>' + (g.relation || '') + '</td><td>' + (g.member_count || 1) + '</td><td>' + (g.rsvp_status || '') + '</td><td>' + (g.phone || '') + '</td></tr>').join('') || '<tr><td colspan="6">No guests recorded</td></tr>',
+        '</table>',
+        '<h2 style="color:#1E6F50;">2. Shagun &amp; Gift Ledger (Total: ₹' + totalShagun.toLocaleString('en-IN') + ')</h2>',
+        '<table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">',
+        '<tr style="background:#FAF6F0;"><th>Guest Name</th><th>Ceremony</th><th>Side</th><th>Mode</th><th>Amount (₹)</th><th>Note</th></tr>',
+        state.shagun.map(s => '<tr><td>' + (s.guest_name || '') + '</td><td>' + (s.ceremony || '') + '</td><td>' + (s.family_side || '') + '</td><td>' + (s.shagun_type || '') + '</td><td>₹' + Number(s.amount || 0).toLocaleString('en-IN') + '</td><td>' + (s.gift_note || '') + '</td></tr>').join('') || '<tr><td colspan="6">No shagun entries recorded</td></tr>',
+        '</table>',
+        '<h2 style="color:#B23A48;">3. Events &amp; Checklists (' + state.events.length + ' Events)</h2>',
+        state.events.map(ev => '<p><strong>' + ev.title + '</strong> (' + (ev.day_tag || '') + ' • ' + (ev.venue || '') + '): ' + ((ev.checklist || []).map(i => (i.done ? '[Done] ' : '[Pending] ') + i.text).join(', ') || 'No tasks') + '</p>').join('')
+      ].join('');
+      d.body.appendChild(wrap);
+      setTimeout(() => { win.focus(); win.print(); }, 400);
+    };
+
+    // EXTRACT DATA: EXCEL (.CSV)
+    window.exportExcelCSV = function() {
+      const rows = [
+        ['SECTION', 'NAME', 'SIDE', 'CEREMONY / RELATION', 'MODE / RSVP', 'AMOUNT / HEADS', 'PHONE / NOTE']
+      ];
+      state.guests.forEach(g => {
+        rows.push([
+          'Guest',
+          `"${(g.full_name || '').replace(/"/g, '""')}"`,
+          `"${g.family_side || ''}"`,
+          `"${g.relation || ''}"`,
+          `"${g.rsvp_status || ''}"`,
+          g.member_count || 1,
+          `"${g.phone || ''}"`
+        ]);
+      });
+      state.shagun.forEach(s => {
+        rows.push([
+          'Shagun',
+          `"${(s.guest_name || '').replace(/"/g, '""')}"`,
+          `"${s.family_side || ''}"`,
+          `"${s.ceremony || ''}"`,
+          `"${s.shagun_type || ''}"`,
+          Number(s.amount || 0),
+          `"${(s.gift_note || '').replace(/"/g, '""')}"`
+        ]);
+      });
+      const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `SubhArambh_${state.familyCode}_Data.csv`;
+      link.click();
+      showToast('Excel (.CSV) file exported!');
+    };
+
+    // EXTRACT DATA: JSON BACKUP
     window.exportBackupJSON = function() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = `SubhArambh_${state.familyCode}_Backup.json`;
       link.click();
-      showToast('Offline backup downloaded!');
+      showToast('Offline JSON backup downloaded!');
     };
 
-    window.logoutWorkspace = function() {
-      if (!confirm('Switch Family Code or return to Login screen? (Your saved data remains safe)')) return;
+    // SEPARATE SWITCH CODE & LOGOUT
+    window.switchFamilyCode = function() {
+      const code = prompt('Enter another Family Wedding Code to switch workspace:', state.familyCode);
+      if (!code || !code.trim()) return;
+      const cleanCode = code.trim().toUpperCase();
+      state.familyCode = cleanCode;
+      state.celebration.family_code = cleanCode;
+      document.getElementById('loginFamilyCode').value = cleanCode;
+      saveLocalBackup();
+      subscribeRealtime();
+      updateUI();
+      showToast(`Switched to code: ${cleanCode}`);
+      go('s06');
+    };
+
+    window.logoutAccount = function() {
+      if (!confirm('Are you sure you want to Logout from this session?')) return;
+      unsubscribers.forEach(fn => fn());
+      unsubscribers = [];
+      showToast('Logged out successfully');
       go('s02');
     };
 
