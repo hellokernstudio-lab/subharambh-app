@@ -48,7 +48,6 @@
 
     .serif { font-family: 'Cormorant Garamond', serif; }
 
-    /* Top Status Bar */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -71,13 +70,11 @@
     }
     .sync-badge.offline { background: #FFF2DC; color: #9A6300; }
 
-    /* Screens */
     .screen { display: none; padding: 18px; animation: fadeIn 0.2s ease; }
     .screen.active { display: block; }
     .screen.no-nav { padding-bottom: 24px; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Cards & Layout */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -106,7 +103,6 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    /* Typography & Pills */
     h2 { font-size: 20px; margin-bottom: 4px; color: var(--maroon); }
     .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
     .pill {
@@ -120,7 +116,6 @@
     .pill-gold { background: var(--gold-light); color: #8A5A00; }
     .pill-maroon { background: #FBE9EE; color: var(--maroon); }
 
-    /* Forms & Buttons */
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
     input, select, textarea {
       width: 100%;
@@ -156,7 +151,6 @@
     .btn-sage { background: var(--sage); color: #FFF; }
     .btn-outline { background: #FFF; color: var(--maroon); border: 1.5px solid var(--maroon); }
 
-    /* Avatars */
     .avatar {
       width: 40px;
       height: 40px;
@@ -172,7 +166,6 @@
     }
     .avatar-gold { background: var(--gold-light); color: #8A5A00; }
 
-    /* Ceremony Tabs for E-Invite */
     .chip-scroll {
       display: flex;
       gap: 8px;
@@ -194,7 +187,6 @@
     }
     .chip.active { background: var(--maroon); color: #FFF; border-color: var(--maroon); }
 
-    /* Live E-Invite Card Preview */
     .invite-canvas {
       border-radius: 22px;
       padding: 28px 20px;
@@ -209,7 +201,6 @@
     .theme-mehandi { background: linear-gradient(160deg, #164A38 0%, #0D2E22 100%); color: #F4EFE6; }
     .theme-ivory { background: linear-gradient(160deg, #FFFDF9 0%, #F5ECE0 100%); color: #3D2329; }
 
-    /* Bottom Nav */
     .nav {
       position: fixed;
       bottom: 0;
@@ -250,7 +241,6 @@
       cursor: pointer;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 66px;
@@ -526,10 +516,8 @@
         <span id="inviteCodeBadge" class="pill pill-gold">SHUBH-2027</span>
       </div>
 
-      <!-- Ceremony Selector Chips -->
       <div class="chip-scroll" id="ceremonyChipsBar"></div>
 
-      <!-- Live Preview Card -->
       <div id="inviteCardPreview" class="invite-canvas theme-royal" style="margin-bottom:14px;">
         <p id="cardBlessing" style="font-size:11px; letter-spacing:1.8px; text-transform:uppercase; opacity:0.85;">॥ श्री गणेशाय नमः ॥</p>
         <h3 id="cardCeremonyTitle" class="serif" style="font-size:28px; color:var(--gold); margin:6px 0 2px;">Shubh Vivah</h3>
@@ -541,7 +529,6 @@
         <p id="cardFooterNote" style="font-size:11px; margin-top:14px; opacity:0.8;">Your presence is our greatest blessing</p>
       </div>
 
-      <!-- Card Customization Controls -->
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <strong style="font-size:13px;">Customize Selected Card</strong>
@@ -713,7 +700,7 @@
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     });
 
-    const STORAGE_KEY = 'subharambh_offline_v3';
+    const STORAGE_KEY = 'subharambh_offline_v4';
 
     let state = {
       userName: 'Pratiksha Geraiya',
@@ -743,18 +730,17 @@
 
     let unsubscribers = [];
 
-    // Load cached offline data immediately on boot
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         state = { ...state, ...saved };
       }
-    } catch (e) { console.warn('Cache read skip:', e); }
+    } catch (e) {}
 
     function saveLocalBackup() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) { console.warn('Backup skip:', e); }
+      } catch (e) {}
     }
 
     window.showToast = function(msg) {
@@ -817,7 +803,6 @@
       saveLocalBackup();
       go('s06');
 
-      // Seed default events if empty
       if (state.events.length === 0) {
         state.events = [
           { id: 'ev_1', title: 'Mehandi Ceremony', day_tag: 'Day 1', time: '4:00 PM', venue: 'Courtyard Lawn', theme: 'Green & Floral', checklist: [{ text: 'Book Mehandi Artists', done: true }, { text: 'Folk Music Playlist', done: false }] },
@@ -830,7 +815,6 @@
 
       subscribeRealtime();
 
-      // Background Firestore init (never blocks UI)
       try {
         const celebRef = doc(db, 'celebrations', state.familyCode);
         const snap = await getDoc(celebRef);
@@ -840,9 +824,7 @@
             created_at: serverTimestamp()
           });
         }
-      } catch (err) {
-        console.warn('Working offline / background sync queued:', err);
-      }
+      } catch (err) {}
     };
 
     function subscribeRealtime() {
@@ -892,9 +874,7 @@
         }, () => {});
 
         unsubscribers = [unsubCeleb, unsubGuests, unsubShagun, unsubEvents, unsubFamily];
-      } catch (e) {
-        console.warn('Realtime listener offline fallback:', e);
-      }
+      } catch (e) {}
     }
 
     function setTxt(id, val) {
@@ -923,7 +903,6 @@
       const editBudget = document.getElementById('editBudget');
       if (editBudget && !editBudget.value) editBudget.value = c.total_budget || 1850000;
 
-      // Guest Stats
       const totalGuests = state.guests.reduce((s, g) => s + Number(g.member_count || 1), 0);
       const confGuests = state.guests.filter(g => g.rsvp_status === 'Confirmed').reduce((s, g) => s + Number(g.member_count || 1), 0);
       setTxt('dashGuestCount', `${confGuests} / ${totalGuests}`);
@@ -931,7 +910,6 @@
       setTxt('gStatConf', confGuests);
       setTxt('gStatPend', Math.max(0, totalGuests - confGuests));
 
-      // Shagun Stats
       const totalShagun = state.shagun.reduce((s, x) => s + Number(x.amount || 0), 0);
       const cashShagun = state.shagun.filter(x => x.shagun_type === 'Cash').reduce((s, x) => s + Number(x.amount || 0), 0);
       setTxt('dashShagunTotal', '₹' + totalShagun.toLocaleString('en-IN'));
@@ -940,7 +918,6 @@
       setTxt('ledgerUpiAmt', 'UPI/Gift: ₹' + (totalShagun - cashShagun).toLocaleString('en-IN'));
       setTxt('budgetShagunOffset', 'Shagun: ₹' + totalShagun.toLocaleString('en-IN'));
 
-      // Family & Events
       setTxt('dashFamilyCount', `${state.family.length} / 6 Logins`);
       setTxt('eventCountBadge', `${state.events.length} Events`);
       if (state.events.length > 0) {
@@ -955,7 +932,6 @@
       renderChecklistScreen();
     }
 
-    // CRUD: Celebration Details
     window.saveCelebrationDetails = function() {
       const updates = {
         bride_name: document.getElementById('editBride').value.trim() || 'Bride',
@@ -975,7 +951,6 @@
       go('s06');
     };
 
-    // CRUD: Guests
     window.renderGuests = function() {
       const box = document.getElementById('guestListContainer');
       if (!box) return;
@@ -1045,7 +1020,6 @@
       showToast(`RSVP updated to ${next}`);
     };
 
-    // CRUD: Shagun
     function renderShagun() {
       const box = document.getElementById('shagunListContainer');
       if (!box) return;
@@ -1097,7 +1071,6 @@
       go('s10');
     };
 
-    // CRUD: Events & Checklists
     function renderEvents() {
       const box = document.getElementById('eventsListContainer');
       if (!box) return;
@@ -1215,7 +1188,6 @@
       renderEvents();
     };
 
-    // CRUD: Family Co-Hosts
     function renderFamily() {
       const box = document.getElementById('familyMembersList');
       if (!box) return;
@@ -1264,7 +1236,6 @@
       showToast('Family Co-Host added!');
     };
 
-    // 5-IN-1 DYNAMIC E-INVITE STUDIO
     function renderInviteStudio() {
       const bar = document.getElementById('ceremonyChipsBar');
       if (!bar) return;
@@ -1402,23 +1373,24 @@
       const card = state.ceremonyCards[state.activeCeremonyKey];
       const win = window.open('', '_blank');
       if (!win) return showToast('Please allow popups for PDF');
-      win.document.write(`
-        <html><head><title>${card.title} Invite</title></head>
-        <body style="display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f0ea;font-family:Georgia,serif;">
-          <div style="width:420px;padding:44px 28px;text-align:center;border:3px solid #C8963E;border-radius:20px;background:#6E142F;color:#FFF8EB;">
-            <p style="letter-spacing:2px;color:#E5B964;">॥ श्री गणेशाय नमः ॥</p>
-            <h1 style="font-size:36px;color:#E5B964;margin:10px 0;">${card.title}</h1>
-            <p style="font-style:italic;opacity:0.9;">Together with their families</p>
-            <h2 style="font-size:40px;margin:20px 0;">${card.couple}</h2>
-            <hr style="width:80px;border:1px solid #C8963E;margin:18px auto;" />
-            <p style="font-size:18px;font-weight:bold;">${card.date}</p>
-            <p style="font-size:16px;margin-top:8px;">${card.venue}</p>
-            <p style="font-size:14px;margin-top:28px;opacity:0.85;">${card.note}</p>
-          </div>
-          <script>window.onload = function(){ window.print(); };<\/script>
-        </body></html>
-      `);
+      const docHtml = [
+        '<!DOCTYPE html><html><head><title>' + card.title + ' Invite</title></head>',
+        '<body style="display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f0ea;font-family:Georgia,serif;">',
+        '<div style="width:420px;padding:44px 28px;text-align:center;border:3px solid #C8963E;border-radius:20px;background:#6E142F;color:#FFF8EB;">',
+        '<p style="letter-spacing:2px;color:#E5B964;">॥ श्री गणेशाय नमः ॥</p>',
+        '<h1 style="font-size:36px;color:#E5B964;margin:10px 0;">' + card.title + '</h1>',
+        '<p style="font-style:italic;opacity:0.9;">Together with their families</p>',
+        '<h2 style="font-size:40px;margin:20px 0;">' + card.couple + '</h2>',
+        '<hr style="width:80px;border:1px solid #C8963E;margin:18px auto;" />',
+        '<p style="font-size:18px;font-weight:bold;">' + card.date + '</p>',
+        '<p style="font-size:16px;margin-top:8px;">' + card.venue + '</p>',
+        '<p style="font-size:14px;margin-top:28px;opacity:0.85;">' + card.note + '</p>',
+        '</div></body></html>'
+      ].join('');
+      win.document.open();
+      win.document.write(docHtml);
       win.document.close();
+      setTimeout(() => { win.focus(); win.print(); }, 400);
     };
 
     window.shareEditedCardWhatsApp = function() {
