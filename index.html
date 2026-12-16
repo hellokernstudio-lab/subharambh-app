@@ -1369,14 +1369,16 @@
       showToast('Invite PNG image saved!');
     };
 
-    window.printCardAsPDF = function() {
+   window.printCardAsPDF = function() {
       const card = state.ceremonyCards[state.activeCeremonyKey];
       const win = window.open('', '_blank');
       if (!win) return showToast('Please allow popups for PDF');
-      const docHtml = [
-        '<!DOCTYPE html><html><head><title>' + card.title + ' Invite</title></head>',
-        '<body style="display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f0ea;font-family:Georgia,serif;">',
-        '<div style="width:420px;padding:44px 28px;text-align:center;border:3px solid #C8963E;border-radius:20px;background:#6E142F;color:#FFF8EB;">',
+      const d = win.document;
+      d.title = card.title + ' Invite';
+      d.body.style.cssText = 'display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f0ea;font-family:Georgia,serif;margin:0;';
+      const box = d.createElement('div');
+      box.style.cssText = 'width:420px;padding:44px 28px;text-align:center;border:3px solid #C8963E;border-radius:20px;background:#6E142F;color:#FFF8EB;';
+      box.innerHTML = [
         '<p style="letter-spacing:2px;color:#E5B964;">॥ श्री गणेशाय नमः ॥</p>',
         '<h1 style="font-size:36px;color:#E5B964;margin:10px 0;">' + card.title + '</h1>',
         '<p style="font-style:italic;opacity:0.9;">Together with their families</p>',
@@ -1384,12 +1386,9 @@
         '<hr style="width:80px;border:1px solid #C8963E;margin:18px auto;" />',
         '<p style="font-size:18px;font-weight:bold;">' + card.date + '</p>',
         '<p style="font-size:16px;margin-top:8px;">' + card.venue + '</p>',
-        '<p style="font-size:14px;margin-top:28px;opacity:0.85;">' + card.note + '</p>',
-        '</div></body></html>'
+        '<p style="font-size:14px;margin-top:28px;opacity:0.85;">' + card.note + '</p>'
       ].join('');
-      win.document.open();
-      win.document.write(docHtml);
-      win.document.close();
+      d.body.appendChild(box);
       setTimeout(() => { win.focus(); win.print(); }, 400);
     };
 
