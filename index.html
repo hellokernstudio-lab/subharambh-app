@@ -700,7 +700,7 @@
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     });
 
-    const STORAGE_KEY = 'subharambh_offline_v4';
+    const STORAGE_KEY = 'subharambh_offline_v5';
 
     let state = {
       userName: 'Pratiksha Geraiya',
@@ -1369,7 +1369,7 @@
       showToast('Invite PNG image saved!');
     };
 
-   window.printCardAsPDF = function() {
+    window.printCardAsPDF = function() {
       const card = state.ceremonyCards[state.activeCeremonyKey];
       const win = window.open('', '_blank');
       if (!win) return showToast('Please allow popups for PDF');
