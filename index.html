@@ -57,7 +57,7 @@
 
     .serif { font-family: 'Cormorant Garamond', serif; }
 
-    /* Top Status Bar matching screenshot */
+    /* Top Status Bar */
     .status-strip {
       display: flex;
       justify-content: space-between;
@@ -375,7 +375,7 @@
           <p id="welcomeUserText" style="font-size:12px; color:var(--muted); font-weight:600;">Namaste, Pratiksha</p>
           <div class="brand-logo" style="font-size:26px;"><span class="subh">Subh</span><span class="arambh">आरंभ</span></div>
         </div>
-        <button class="pill pill-crimson tap" style="border:none; cursor:pointer;" onclick="go('s18')">👨‍👩‍👧‍👦 6 Logins</button>
+        <button class="pill pill-crimson tap" style="border:none; cursor:pointer; font-weight:700;" onclick="go('s18')">⚙️ Settings</button>
       </div>
 
       <div class="card hero-card">
@@ -736,23 +736,40 @@
       <div id="checklistItemsContainer"></div>
     </div>
 
-    <!-- SCREEN S18: FAMILY CO-HOSTS -->
+    <!-- SCREEN S18: SETTINGS & FAMILY CO-HOSTS -->
     <div id="s18" class="screen">
       <div class="row" style="margin-bottom:10px;">
         <div>
-          <h2>Family Co-Hosts</h2>
-          <p class="sub" style="margin-bottom:0;">Share Code: <strong id="familyCodeCard">SHUBH-2027</strong></p>
+          <h2>Settings &amp; Family Sync</h2>
+          <p class="sub" style="margin-bottom:0;">Wedding profile, backup &amp; 6 family logins</p>
         </div>
         <button class="pill pill-crimson tap" style="border:none; cursor:pointer;" onclick="go('s06')">✕ Back</button>
       </div>
 
+      <!-- 1. Wedding Profile & Code Settings -->
+      <div class="card" style="background:var(--gold-soft); border-color:#EAD7A8;">
+        <div class="row" style="margin-bottom:8px;">
+          <div>
+            <p style="font-size:11px; color:#5C4928; font-weight:700;">ACTIVE FAMILY WEDDING CODE</p>
+            <strong id="familyCodeCard" style="font-size:20px; color:var(--crimson); letter-spacing:0.8px;">SHUBH-2027</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline tap" style="width:auto; padding:8px 12px; font-size:12px;" onclick="copyFamilyCode()">📋 Copy</button>
+            <button class="btn btn-sage tap" style="width:auto; padding:8px 12px; font-size:12px;" onclick="shareFamilyCodeWhatsApp()">📲 Share</button>
+          </div>
+        </div>
+        <p id="settingsProfileSummary" style="font-size:12px; color:#5C4928; margin-bottom:10px;">Bride &amp; Groom • 16 Feb 2027 • Rajkot</p>
+        <button class="btn btn-primary tap" style="padding:10px; font-size:13px;" onclick="go('s19')">✏️ Edit Couple Names, Date, Venue &amp; Budget</button>
+      </div>
+
+      <!-- 2. 6 Family Co-Host Logins -->
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
-          <strong style="font-size:13px;">Active Logins</strong>
+          <strong style="font-size:14px; color:var(--crimson);">👨‍👩‍👧‍👦 6 Family Co-Host Logins</strong>
           <span id="dashFamilyCount" class="pill pill-sage">0 / 6 Logins</span>
         </div>
         <label>Member Name</label>
-        <input id="famName" type="text" placeholder="e.g. Papa / Brother" />
+        <input id="famName" type="text" placeholder="e.g. Papa / Brother / Sister" />
         <div class="grid-2">
           <div>
             <label>Mobile</label>
@@ -773,6 +790,15 @@
       </div>
 
       <div id="familyMembersList"></div>
+
+      <!-- 3. Data Backup & Account Controls -->
+      <div class="card">
+        <strong style="font-size:14px; display:block; margin-bottom:8px;">⚙️ App Data &amp; Account</strong>
+        <div class="grid-2">
+          <button class="btn btn-outline tap" style="font-size:12px; padding:10px;" onclick="exportBackupJSON()">💾 Download Backup</button>
+          <button class="btn btn-outline tap" style="font-size:12px; padding:10px; color:#BE123C; border-color:#FECDD3;" onclick="logoutWorkspace()">🚪 Switch / Logout</button>
+        </div>
+      </div>
     </div>
 
     <!-- BOTTOM NAVIGATION BAR -->
@@ -807,7 +833,7 @@
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     });
 
-    const STORAGE_KEY = 'subharambh_offline_v6';
+    const STORAGE_KEY = 'subharambh_offline_v7';
 
     let state = {
       userName: 'Pratiksha Geraiya',
@@ -878,7 +904,6 @@
     window.addEventListener('offline', () => { updateNetBadge(); showToast('🟠 Offline Mode — Saving to phone'); });
     updateNetBadge();
 
-    // Live Clock
     function updateClock() {
       const now = new Date();
       const h = now.getHours();
@@ -889,7 +914,6 @@
     updateClock();
     setInterval(updateClock, 30000);
 
-    // Sync tip code text on login screen
     const loginCodeInp = document.getElementById('loginFamilyCode');
     if (loginCodeInp) {
       loginCodeInp.addEventListener('input', () => {
@@ -1015,8 +1039,10 @@
     function updateUI() {
       const c = state.celebration || {};
       const couple = `${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}`;
+      const summaryLine = `${couple} • ${c.wedding_date || '16 Feb 2027'} • ${c.city_venue || 'Rajkot'}`;
       setTxt('heroCoupleTitle', couple);
       setTxt('heroDateVenue', `${c.wedding_date || '16 Feb 2027'} • ${c.city_venue || 'Rajkot'}`);
+      setTxt('settingsProfileSummary', summaryLine);
       setTxt('heroCodeBadge', state.familyCode);
       setTxt('inviteCodeBadge', state.familyCode);
       setTxt('familyCodeCard', state.familyCode);
@@ -1357,12 +1383,12 @@
       renderEvents();
     };
 
-    // FAMILY CO-HOSTS: ADD & DELETE
+    // SETTINGS & FAMILY CO-HOSTS
     function renderFamily() {
       const box = document.getElementById('familyMembersList');
       if (!box) return;
       if (state.family.length === 0) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">No family co-hosts added yet.</div>`;
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">No family co-hosts added yet. Add up to 6 members above.</div>`;
         return;
       }
       box.innerHTML = state.family.map(f => {
@@ -1415,6 +1441,35 @@
         deleteDoc(doc(db, 'celebrations', state.familyCode, 'family_members', id)).catch(() => {});
       }
       showToast('Member removed');
+    };
+
+    window.copyFamilyCode = function() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(state.familyCode).catch(() => {});
+      }
+      showToast(`Code ${state.familyCode} copied!`);
+    };
+
+    window.shareFamilyCodeWhatsApp = function() {
+      const c = state.celebration || {};
+      const msg = encodeURIComponent(
+        `🪔 *Subhआरंभ Family Login* 🪔\n\nJoin our wedding workspace for *${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*:\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
+      );
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    };
+
+    window.exportBackupJSON = function() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `SubhArambh_${state.familyCode}_Backup.json`;
+      link.click();
+      showToast('Offline backup downloaded!');
+    };
+
+    window.logoutWorkspace = function() {
+      if (!confirm('Switch Family Code or return to Login screen? (Your saved data remains safe)')) return;
+      go('s02');
     };
 
     // GALLERY IMAGE & VIDEO UPLOAD FOR INVITATIONS
@@ -1487,7 +1542,6 @@
 
     // 5-IN-1 BUILT-IN INVITE STUDIO
     function renderInviteStudio() {
-      // Restore saved gallery image if present
       if (state.uploadedInviteType === 'image' && state.uploadedInviteDataUrl) {
         document.getElementById('uploadedMediaWrapper').style.display = 'block';
         const imgEl = document.getElementById('uploadedCardImg');
