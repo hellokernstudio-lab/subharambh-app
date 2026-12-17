@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Direct PDF & Table PDF Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --crimson: #B23A48;
@@ -312,23 +315,22 @@
 
     .toast {
       position: fixed;
-      top: 52px;
+      top: 70px;
       left: 50%;
       transform: translateX(-50%);
       background: #2A2022;
       color: #FFF;
-      padding: 9px 18px;
+      padding: 10px 20px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
-      z-index: 999;
+      z-index: 99999;
       display: none;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
       max-width: 90%;
       text-align: center;
     }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
   <div class="phone-frame">
@@ -773,15 +775,14 @@
         <button class="btn btn-primary tap" style="padding:10px; font-size:13px;" onclick="go('s19')">✏️ Edit Couple Names, Date, Venue &amp; Budget</button>
       </div>
 
-      <!-- 2. Extract Data (PDF / Excel / JSON) -->
+      <!-- 2. Extract Data (Direct PDF Report / Excel CSV) -->
       <div class="card">
-        <strong style="font-size:14px; color:var(--crimson); display:block; margin-bottom:4px;">📤 Extract &amp; Export Wedding Data</strong>
-        <p style="font-size:11.5px; color:var(--muted); margin-bottom:12px;">Guest list, Shagun/Chandlo ledger aur Events ko report ya backup ke roop mein nikalein</p>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <button class="btn btn-primary tap" style="font-size:12px; padding:10px;" onclick="exportFullReportPDF()">📄 Export PDF Report</button>
-          <button class="btn btn-sage tap" style="font-size:12px; padding:10px;" onclick="exportExcelCSV()">📊 Export Excel (.CSV)</button>
+        <strong style="font-size:14px; color:var(--crimson); display:block; margin-bottom:4px;">📤 Extract &amp; Download Wedding Backup</strong>
+        <p style="font-size:11.5px; color:var(--muted); margin-bottom:12px;">Saara data proper formatted PDF Report ya Excel sheet mein direct download karein</p>
+        <div class="grid-2">
+          <button class="btn btn-primary tap" style="font-size:12px; padding:11px;" onclick="exportFullReportPDF()">📄 Download PDF Report</button>
+          <button class="btn btn-sage tap" style="font-size:12px; padding:11px;" onclick="exportExcelCSV()">📊 Download Excel (.CSV)</button>
         </div>
-        <button class="btn btn-outline tap" style="font-size:12px; padding:10px;" onclick="exportBackupJSON()">💾 Download Offline Backup (.JSON)</button>
       </div>
 
       <!-- 3. 6 Family Co-Host Logins -->
@@ -963,8 +964,10 @@
       if (!t) return;
       t.textContent = msg;
       t.style.display = 'block';
+      t.style.zIndex = '99999';
+      t.style.top = '70px';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4500);
     };
 
     function updateNetBadge() {
@@ -1060,7 +1063,6 @@
       } catch (err) {}
     };
 
-    // Deduplicate same-function items during real-time sync
     function deduplicateByFunction(list, nameField, fnField, isShagun) {
       const map = new Map();
       list.forEach(item => {
@@ -1278,6 +1280,7 @@
         document.getElementById('newGuestName').value = '';
         document.getElementById('newGuestPhone').value = '';
         document.getElementById('newGuestRelation').value = '';
+        alert(`Merged in ${fnName}!\n${existing.full_name} ke total ab ${existing.member_count} members ho gaye hain.`);
         showToast(`Merged with ${existing.full_name} in ${fnName} (Total ${existing.member_count} heads)`);
         go('s07');
         return;
@@ -1394,6 +1397,7 @@
         document.getElementById('shagunGuestName').value = '';
         document.getElementById('shagunAmount').value = '';
         document.getElementById('shagunNote').value = '';
+        alert(`Merged in ${ceremony}!\n${guestName} ka total ab ₹${mergedTotal.toLocaleString('en-IN')} ho gaya hai.`);
         showToast(`Merged in ${ceremony}: ${guestName} total ₹${mergedTotal.toLocaleString('en-IN')}`);
         go('s10');
         return;
@@ -1639,37 +1643,171 @@
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     };
 
+    // DIRECT FORMATTED PDF BACKUP REPORT (NO JSON, NO PRINT DIALOG)
     window.exportFullReportPDF = function() {
-      const win = window.open('', '_blank');
-      if (!win) return showToast('Please allow popups to generate PDF');
-      const c = state.celebration || {};
-      const d = win.document;
-      d.title = `SubhArambh_${state.familyCode}_Report`;
-      d.body.style.cssText = 'font-family:Arial,sans-serif;padding:24px;color:#222;line-height:1.5;';
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return showToast('PDF library load ho rahi hai, 2 second baad phir try karein');
+      }
 
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const c = state.celebration || {};
+      const couple = `${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}`;
       const totalShagun = state.shagun.reduce((sum, s) => sum + Number(s.amount || 0), 0);
       const totalHeads = state.guests.reduce((sum, g) => sum + Number(g.member_count || 1), 0);
+      const confHeads = state.guests.filter(g => g.rsvp_status === 'Confirmed').reduce((sum, g) => sum + Number(g.member_count || 1), 0);
 
-      const wrap = d.createElement('div');
-      wrap.innerHTML = [
-        '<h1 style="color:#B23A48;margin-bottom:4px;">Subhआरंभ — Wedding Summary Report</h1>',
-        '<p style="color:#555;margin-top:0;"><strong>' + (c.bride_name || 'Bride') + ' &amp; ' + (c.groom_name || 'Groom') + '</strong> | Date: ' + (c.wedding_date || '') + ' | Venue: ' + (c.city_venue || '') + ' | Code: ' + state.familyCode + '</p>',
-        '<hr style="border:1px solid #ddd;margin:16px 0;" />',
-        '<h2 style="color:#8E2835;">1. Guest Directory (' + state.guests.length + ' Entries / ' + totalHeads + ' Heads)</h2>',
-        '<table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">',
-        '<tr style="background:#FAF6F0;"><th>Name</th><th>Function</th><th>Side</th><th>Members</th><th>RSVP</th><th>Phone</th></tr>',
-        state.guests.map(g => '<tr><td>' + (g.full_name || '') + '</td><td>' + (g.function_name || '') + '</td><td>' + (g.family_side || '') + '</td><td>' + (g.member_count || 1) + '</td><td>' + (g.rsvp_status || '') + '</td><td>' + (g.phone || '') + '</td></tr>').join('') || '<tr><td colspan="6">No guests recorded</td></tr>',
-        '</table>',
-        '<h2 style="color:#1E6F50;">2. Shagun / Chandlo Ledger (Total: ₹' + totalShagun.toLocaleString('en-IN') + ')</h2>',
-        '<table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;">',
-        '<tr style="background:#FAF6F0;"><th>Guest Name</th><th>Function / Invite</th><th>Type</th><th>Mode</th><th>Amount (₹)</th><th>Note</th></tr>',
-        state.shagun.map(s => '<tr><td>' + (s.guest_name || '') + '</td><td>' + (s.ceremony || '') + '</td><td>' + (s.custom_tag || 'Shagun') + '</td><td>' + (s.shagun_type || '') + '</td><td>₹' + Number(s.amount || 0).toLocaleString('en-IN') + '</td><td>' + (s.gift_note || '') + '</td></tr>').join('') || '<tr><td colspan="6">No entries recorded</td></tr>',
-        '</table>',
-        '<h2 style="color:#B23A48;">3. Events &amp; Checklists (' + state.events.length + ' Events)</h2>',
-        state.events.map(ev => '<p><strong>' + ev.title + '</strong> (' + (ev.day_tag || '') + ' • ' + (ev.venue || '') + '): ' + ((ev.checklist || []).map(i => (i.done ? '[Done] ' : '[Pending] ') + i.text).join(', ') || 'No tasks') + '</p>').join('')
-      ].join('');
-      d.body.appendChild(wrap);
-      setTimeout(() => { win.focus(); win.print(); }, 400);
+      // Header Banner
+      pdf.setFillColor(178, 58, 72);
+      pdf.rect(0, 0, 210, 32, 'F');
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(20);
+      pdf.text('SubhArambh - Wedding Backup Report', 14, 14);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(10.5);
+      pdf.text(`${couple}  |  Date: ${c.wedding_date || ''}  |  Venue: ${c.city_venue || ''}`, 14, 22);
+      pdf.text(`Family Code: ${state.familyCode}  |  Budget: Rs. ${Number(c.total_budget || 0).toLocaleString('en-IN')}`, 14, 28);
+
+      // Summary Boxes
+      pdf.setTextColor(42, 32, 34);
+      pdf.setFillColor(251, 244, 228);
+      pdf.roundedRect(14, 38, 58, 16, 2, 2, 'F');
+      pdf.roundedRect(76, 38, 58, 16, 2, 2, 'F');
+      pdf.roundedRect(138, 38, 58, 16, 2, 2, 'F');
+
+      pdf.setFontSize(8.5);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(124, 110, 113);
+      pdf.text('TOTAL GUEST HEADS', 18, 44);
+      pdf.text('SHAGUN / CHANDLO', 80, 44);
+      pdf.text('EVENTS / CO-HOSTS', 142, 44);
+
+      pdf.setFontSize(12);
+      pdf.setTextColor(178, 58, 72);
+      pdf.text(`${confHeads} / ${totalHeads}`, 18, 51);
+      pdf.setTextColor(30, 111, 80);
+      pdf.text(`Rs. ${totalShagun.toLocaleString('en-IN')}`, 80, 51);
+      pdf.setTextColor(42, 32, 34);
+      pdf.text(`${state.events.length} Events / ${state.family.length} Logins`, 142, 51);
+
+      let y = 64;
+
+      // 1. Guest Directory Table
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(178, 58, 72);
+      pdf.text(`1. Guest Directory (${state.guests.length} Families / ${totalHeads} Heads)`, 14, y);
+
+      const guestRows = state.guests.length > 0
+        ? state.guests.map((g, i) => [
+            i + 1,
+            g.full_name || '',
+            g.function_name || 'Wedding / Mandap',
+            g.family_side || '',
+            g.member_count || 1,
+            g.rsvp_status || '',
+            g.phone || '-'
+          ])
+        : [['-', 'No guests recorded yet', '-', '-', '-', '-', '-']];
+
+      pdf.autoTable({
+        startY: y + 3,
+        head: [['#', 'Guest / Family Name', 'Function', 'Side', 'Heads', 'RSVP', 'Phone']],
+        body: guestRows,
+        theme: 'grid',
+        headStyles: { fillColor: [178, 58, 72], textColor: 255, fontSize: 8.5 },
+        bodyStyles: { fontSize: 8, textColor: [42, 32, 34] },
+        margin: { left: 14, right: 14 }
+      });
+
+      y = pdf.lastAutoTable.finalY + 10;
+
+      // 2. Shagun / Chandlo Ledger Table
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(30, 111, 80);
+      pdf.text(`2. Shagun / Chandlo Ledger (Total: Rs. ${totalShagun.toLocaleString('en-IN')})`, 14, y);
+
+      const shagunRows = state.shagun.length > 0
+        ? state.shagun.map((s, i) => [
+            i + 1,
+            s.guest_name || '',
+            s.ceremony || 'Wedding / Mandap',
+            s.custom_tag || 'Shagun',
+            s.shagun_type || '',
+            `Rs. ${Number(s.amount || 0).toLocaleString('en-IN')}`,
+            s.gift_note || '-'
+          ])
+        : [['-', 'No Shagun / Chandlo entries yet', '-', '-', '-', '-', '-']];
+
+      pdf.autoTable({
+        startY: y + 3,
+        head: [['#', 'Guest Name', 'Function / Invite', 'Label', 'Mode', 'Amount', 'Note']],
+        body: shagunRows,
+        theme: 'grid',
+        headStyles: { fillColor: [30, 111, 80], textColor: 255, fontSize: 8.5 },
+        bodyStyles: { fontSize: 8, textColor: [42, 32, 34] },
+        margin: { left: 14, right: 14 }
+      });
+
+      y = pdf.lastAutoTable.finalY + 10;
+
+      // 3. Events & Checklists Table
+      pdf.setFontSize(13);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(178, 58, 72);
+      pdf.text(`3. Events & Checklists (${state.events.length} Events)`, 14, y);
+
+      const eventRows = state.events.length > 0
+        ? state.events.map((ev, i) => [
+            i + 1,
+            ev.title || '',
+            `${ev.day_tag || ''} ${ev.time ? '- ' + ev.time : ''}`,
+            ev.venue || '-',
+            (ev.checklist || []).map(t => `${t.done ? '[Done]' : '[Pending]'} ${t.text}`).join(', ') || 'No tasks'
+          ])
+        : [['-', 'No events recorded yet', '-', '-', '-']];
+
+      pdf.autoTable({
+        startY: y + 3,
+        head: [['#', 'Event Name', 'Day / Time', 'Venue', 'Checklist Tasks']],
+        body: eventRows,
+        theme: 'grid',
+        headStyles: { fillColor: [142, 40, 53], textColor: 255, fontSize: 8.5 },
+        bodyStyles: { fontSize: 8, textColor: [42, 32, 34] },
+        margin: { left: 14, right: 14 }
+      });
+
+      // 4. Family Co-Hosts Table
+      if (state.family.length > 0) {
+        y = pdf.lastAutoTable.finalY + 10;
+        pdf.setFontSize(13);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setTextColor(42, 32, 34);
+        pdf.text(`4. Family Co-Hosts (${state.family.length} / 6 Logins)`, 14, y);
+
+        const famRows = state.family.map((f, i) => [
+          i + 1,
+          f.full_name || '',
+          f.relation || '-',
+          f.role || 'Co-Host',
+          f.phone || '-'
+        ]);
+
+        pdf.autoTable({
+          startY: y + 3,
+          head: [['#', 'Member Name', 'Relation', 'Role', 'Mobile']],
+          body: famRows,
+          theme: 'grid',
+          headStyles: { fillColor: [197, 155, 39], textColor: 255, fontSize: 8.5 },
+          bodyStyles: { fontSize: 8, textColor: [42, 32, 34] },
+          margin: { left: 14, right: 14 }
+        });
+      }
+
+      pdf.save(`SubhArambh_${state.familyCode}_Backup_Report.pdf`);
+      showToast('Proper formatted PDF backup downloaded!');
     };
 
     window.exportExcelCSV = function() {
@@ -1707,15 +1845,6 @@
       showToast('Excel (.CSV) file exported!');
     };
 
-    window.exportBackupJSON = function() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `SubhArambh_${state.familyCode}_Backup.json`;
-      link.click();
-      showToast('Offline JSON backup downloaded!');
-    };
-
     window.switchFamilyCode = function() {
       const code = prompt('Enter another Family Wedding Code to switch workspace:', state.familyCode);
       if (!code || !code.trim()) return;
@@ -1738,7 +1867,7 @@
       go('s02');
     };
 
-    // GALLERY IMAGE & VIDEO UPLOAD (PERMANENT INDEXEDDB STORAGE — SAVED ACROSS REFRESH)
+    // GALLERY IMAGE & VIDEO UPLOAD (PERMANENT INDEXEDDB STORAGE)
     const MEDIA_DB_NAME = 'subharambh_media_db';
     const MEDIA_STORE = 'invites';
 
@@ -1999,7 +2128,8 @@
       showToast('Invite PNG image saved!');
     };
 
-  window.printCardAsPDF = function() {
+    // DIRECT FULL-PAGE ALL-CARDS PDF DOWNLOAD (NO PRINT POPUP)
+    window.printCardAsPDF = function() {
       const keys = Object.keys(state.ceremonyCards);
       if (keys.length === 0) return showToast('No cards to export');
       if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -2019,7 +2149,6 @@
       keys.forEach((key, index) => {
         const card = state.ceremonyCards[key];
         const canvas = document.createElement('canvas');
-        // High-res A4 ratio canvas (Full Page)
         canvas.width = 1240;
         canvas.height = 1754;
         const ctx = canvas.getContext('2d');
@@ -2031,7 +2160,6 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1240, 1754);
 
-        // Full-page royal border
         ctx.strokeStyle = '#C59B27';
         ctx.lineWidth = 14;
         ctx.strokeRect(54, 54, 1132, 1646);
