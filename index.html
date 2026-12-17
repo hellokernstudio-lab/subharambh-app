@@ -328,6 +328,7 @@
       text-align: center;
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
   <div class="phone-frame">
@@ -1998,50 +1999,80 @@
       showToast('Invite PNG image saved!');
     };
 
-   window.printCardAsPDF = function() {
+  window.printCardAsPDF = function() {
       const keys = Object.keys(state.ceremonyCards);
       if (keys.length === 0) return showToast('No cards to export');
-      const win = window.open('', '_blank');
-      if (!win) return showToast('Please allow popups for PDF');
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return showToast('PDF library load ho rahi hai, 2 second baad phir try karein');
+      }
 
-      const d = win.document;
-      d.title = 'SubhArambh — All Wedding Invites';
-      d.body.style.cssText = 'margin:0;padding:0;background:#f5f0ea;font-family:Georgia,serif;';
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-      const styleEl = d.createElement('style');
-      styleEl.textContent = '@page { size: auto; margin: 12mm; } .pdf-page { display:flex; justify-content:center; align-items:center; min-height:92vh; page-break-after:always; } .pdf-page:last-child { page-break-after:auto; }';
-      d.head.appendChild(styleEl);
-
-      const themeStyles = {
-        'theme-royal': 'background:#8E2835;color:#FFF8EB;border:3px solid #C59B27;',
-        'theme-marigold': 'background:#FFF4D6;color:#5C2C06;border:3px solid #C59B27;',
-        'theme-mehandi': 'background:#164A38;color:#F4EFE6;border:3px solid #C59B27;',
-        'theme-ivory': 'background:#FFFDF9;color:#3D2329;border:3px solid #C59B27;'
+      const bgMap = {
+        'theme-royal': ['#8E2835', '#52131C', '#FFF8EB'],
+        'theme-marigold': ['#FFF4D6', '#FDE1A3', '#5C2C06'],
+        'theme-mehandi': ['#164A38', '#0D2E22', '#F4EFE6'],
+        'theme-ivory': ['#FFFDF9', '#F5ECE0', '#3D2329']
       };
 
-      keys.forEach(key => {
+      keys.forEach((key, index) => {
         const card = state.ceremonyCards[key];
-        const page = d.createElement('div');
-        page.className = 'pdf-page';
+        const canvas = document.createElement('canvas');
+        // High-res A4 ratio canvas (Full Page)
+        canvas.width = 1240;
+        canvas.height = 1754;
+        const ctx = canvas.getContext('2d');
 
-        const box = d.createElement('div');
-        box.style.cssText = 'width:420px;padding:44px 28px;text-align:center;border-radius:20px;' + (themeStyles[card.theme] || themeStyles['theme-royal']);
-        box.innerHTML = [
-          '<p style="letter-spacing:2px;color:#C59B27;">॥ श्री गणेशाय नमः ॥</p>',
-          '<h1 style="font-size:36px;color:#C59B27;margin:10px 0;">' + (card.title || '') + '</h1>',
-          '<p style="font-style:italic;opacity:0.9;">Together with their families</p>',
-          '<h2 style="font-size:40px;margin:20px 0;">' + (card.couple || '') + '</h2>',
-          '<hr style="width:80px;border:1px solid #C59B27;margin:18px auto;" />',
-          '<p style="font-size:18px;font-weight:bold;">' + (card.date || '') + '</p>',
-          '<p style="font-size:16px;margin-top:8px;">' + (card.venue || '') + '</p>',
-          '<p style="font-size:14px;margin-top:28px;opacity:0.85;">' + (card.note || '') + '</p>'
-        ].join('');
+        const [c1, c2, txtColor] = bgMap[card.theme] || bgMap['theme-royal'];
+        const grad = ctx.createLinearGradient(0, 0, 1240, 1754);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1240, 1754);
 
-        page.appendChild(box);
-        d.body.appendChild(page);
+        // Full-page royal border
+        ctx.strokeStyle = '#C59B27';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(54, 54, 1132, 1646);
+        ctx.lineWidth = 4;
+        ctx.strokeRect(78, 78, 1084, 1600);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#C59B27';
+        ctx.font = 'bold 38px sans-serif';
+        ctx.fillText('॥ श्री गणेशाय नमः ॥', 620, 260);
+
+        ctx.font = 'bold 92px Georgia, serif';
+        ctx.fillText(card.title || '', 620, 490);
+
+        ctx.fillStyle = txtColor;
+        ctx.font = 'italic 42px Georgia, serif';
+        ctx.fillText('Together with their families', 620, 620);
+
+        ctx.font = 'bold 110px Georgia, serif';
+        ctx.fillText(card.couple || '', 620, 860);
+
+        ctx.fillStyle = '#C59B27';
+        ctx.fillRect(460, 960, 320, 6);
+
+        ctx.fillStyle = txtColor;
+        ctx.font = 'bold 48px sans-serif';
+        ctx.fillText(card.date || '', 620, 1120);
+
+        ctx.font = '44px sans-serif';
+        ctx.fillText(card.venue || '', 620, 1220);
+
+        ctx.font = 'italic 36px sans-serif';
+        ctx.fillText(card.note || '', 620, 1490);
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        if (index > 0) pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
       });
 
-      setTimeout(() => { win.focus(); win.print(); }, 450);
+      pdf.save(`SubhArambh_${state.familyCode}_All_Invites.pdf`);
+      showToast('All wedding invites PDF downloaded!');
     };
 
     window.shareEditedCardWhatsApp = function() {
