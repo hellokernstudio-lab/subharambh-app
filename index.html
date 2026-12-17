@@ -1998,27 +1998,50 @@
       showToast('Invite PNG image saved!');
     };
 
-    window.printCardAsPDF = function() {
-      const card = state.ceremonyCards[state.activeCeremonyKey];
+   window.printCardAsPDF = function() {
+      const keys = Object.keys(state.ceremonyCards);
+      if (keys.length === 0) return showToast('No cards to export');
       const win = window.open('', '_blank');
       if (!win) return showToast('Please allow popups for PDF');
+
       const d = win.document;
-      d.title = card.title + ' Invite';
-      d.body.style.cssText = 'display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f0ea;font-family:Georgia,serif;margin:0;';
-      const box = d.createElement('div');
-      box.style.cssText = 'width:420px;padding:44px 28px;text-align:center;border:3px solid #C59B27;border-radius:20px;background:#8E2835;color:#FFF8EB;';
-      box.innerHTML = [
-        '<p style="letter-spacing:2px;color:#E5B964;">॥ श्री गणेशाय नमः ॥</p>',
-        '<h1 style="font-size:36px;color:#E5B964;margin:10px 0;">' + card.title + '</h1>',
-        '<p style="font-style:italic;opacity:0.9;">Together with their families</p>',
-        '<h2 style="font-size:40px;margin:20px 0;">' + card.couple + '</h2>',
-        '<hr style="width:80px;border:1px solid #C59B27;margin:18px auto;" />',
-        '<p style="font-size:18px;font-weight:bold;">' + card.date + '</p>',
-        '<p style="font-size:16px;margin-top:8px;">' + card.venue + '</p>',
-        '<p style="font-size:14px;margin-top:28px;opacity:0.85;">' + card.note + '</p>'
-      ].join('');
-      d.body.appendChild(box);
-      setTimeout(() => { win.focus(); win.print(); }, 400);
+      d.title = 'SubhArambh — All Wedding Invites';
+      d.body.style.cssText = 'margin:0;padding:0;background:#f5f0ea;font-family:Georgia,serif;';
+
+      const styleEl = d.createElement('style');
+      styleEl.textContent = '@page { size: auto; margin: 12mm; } .pdf-page { display:flex; justify-content:center; align-items:center; min-height:92vh; page-break-after:always; } .pdf-page:last-child { page-break-after:auto; }';
+      d.head.appendChild(styleEl);
+
+      const themeStyles = {
+        'theme-royal': 'background:#8E2835;color:#FFF8EB;border:3px solid #C59B27;',
+        'theme-marigold': 'background:#FFF4D6;color:#5C2C06;border:3px solid #C59B27;',
+        'theme-mehandi': 'background:#164A38;color:#F4EFE6;border:3px solid #C59B27;',
+        'theme-ivory': 'background:#FFFDF9;color:#3D2329;border:3px solid #C59B27;'
+      };
+
+      keys.forEach(key => {
+        const card = state.ceremonyCards[key];
+        const page = d.createElement('div');
+        page.className = 'pdf-page';
+
+        const box = d.createElement('div');
+        box.style.cssText = 'width:420px;padding:44px 28px;text-align:center;border-radius:20px;' + (themeStyles[card.theme] || themeStyles['theme-royal']);
+        box.innerHTML = [
+          '<p style="letter-spacing:2px;color:#C59B27;">॥ श्री गणेशाय नमः ॥</p>',
+          '<h1 style="font-size:36px;color:#C59B27;margin:10px 0;">' + (card.title || '') + '</h1>',
+          '<p style="font-style:italic;opacity:0.9;">Together with their families</p>',
+          '<h2 style="font-size:40px;margin:20px 0;">' + (card.couple || '') + '</h2>',
+          '<hr style="width:80px;border:1px solid #C59B27;margin:18px auto;" />',
+          '<p style="font-size:18px;font-weight:bold;">' + (card.date || '') + '</p>',
+          '<p style="font-size:16px;margin-top:8px;">' + (card.venue || '') + '</p>',
+          '<p style="font-size:14px;margin-top:28px;opacity:0.85;">' + (card.note || '') + '</p>'
+        ].join('');
+
+        page.appendChild(box);
+        d.body.appendChild(page);
+      });
+
+      setTimeout(() => { win.focus(); win.print(); }, 450);
     };
 
     window.shareEditedCardWhatsApp = function() {
