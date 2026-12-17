@@ -462,7 +462,7 @@
       <div class="row" style="margin-bottom:10px;">
         <div>
           <h2>Guest Directory</h2>
-          <p class="sub" style="margin-bottom:0;">Same function mein duplicate auto-merge hoga</p>
+          <p class="sub" style="margin-bottom:0;">Same function mein duplicate par merge option milega</p>
         </div>
         <button class="btn btn-primary tap" style="width:auto; padding:9px 14px; font-size:12.5px;" onclick="openAddGuestScreen()">+ Add Guest</button>
       </div>
@@ -532,7 +532,7 @@
       <div class="row" style="margin-bottom:10px;">
         <div>
           <h2 id="ledgerScreenHeading">Shagun / Chandlo Ledger</h2>
-          <p class="sub" style="margin-bottom:0;">Same function mein auto-merge, alag function alag rahega</p>
+          <p class="sub" style="margin-bottom:0;">Same function mein OK/Cancel merge prompt aayega</p>
         </div>
         <button class="btn btn-primary tap" style="width:auto; padding:9px 14px; font-size:12.5px;" onclick="openRecordShagunScreen()">+ Record</button>
       </div>
@@ -912,7 +912,11 @@
     }
 
     function normalizeText(val) {
-      return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      let s = String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (s === 'shubh vivah (wedding)' || s === 'wedding / mandap' || s === 'wedding' || s === 'mandap') {
+        return 'wedding / mandap';
+      }
+      return s;
     }
 
     function getAllInviteTypeOptions() {
@@ -1212,7 +1216,7 @@
       go('s06');
     };
 
-    // GUESTS: FUNCTION-SPECIFIC AUTO-MERGE
+    // GUESTS: FUNCTION-SPECIFIC AUTO-MERGE WITH OK / CANCEL
     window.renderGuests = function() {
       const box = document.getElementById('guestListContainer');
       if (!box) return;
@@ -1263,27 +1267,33 @@
       );
 
       if (existing) {
-        existing.member_count = Number(existing.member_count || 1) + count;
-        if (phone && !existing.phone) existing.phone = phone;
-        if (relation && !existing.relation) existing.relation = relation;
-        if (rsvp === 'Confirmed') existing.rsvp_status = 'Confirmed';
-        saveLocalBackup();
-        updateUI();
-        if (!String(existing.id).startsWith('local_')) {
-          updateDoc(doc(db, 'celebrations', state.familyCode, 'guests', existing.id), {
-            member_count: existing.member_count,
-            phone: existing.phone || '',
-            relation: existing.relation || '',
-            rsvp_status: existing.rsvp_status
-          }).catch(() => {});
+        const newTotal = Number(existing.member_count || 1) + count;
+        const doMerge = confirm(
+          `${existing.full_name} (${existing.member_count} members) pehle se ${fnName} mein hain.\n\nOK = Merge karein (Total ${newTotal} members)\nCancel = Alag se nayi entry save karein`
+        );
+
+        if (doMerge) {
+          existing.member_count = newTotal;
+          if (phone && !existing.phone) existing.phone = phone;
+          if (relation && !existing.relation) existing.relation = relation;
+          if (rsvp === 'Confirmed') existing.rsvp_status = 'Confirmed';
+          saveLocalBackup();
+          updateUI();
+          if (!String(existing.id).startsWith('local_')) {
+            updateDoc(doc(db, 'celebrations', state.familyCode, 'guests', existing.id), {
+              member_count: existing.member_count,
+              phone: existing.phone || '',
+              relation: existing.relation || '',
+              rsvp_status: existing.rsvp_status
+            }).catch(() => {});
+          }
+          document.getElementById('newGuestName').value = '';
+          document.getElementById('newGuestPhone').value = '';
+          document.getElementById('newGuestRelation').value = '';
+          showToast(`Merged with ${existing.full_name} in ${fnName} (Total ${existing.member_count} heads)`);
+          go('s07');
+          return;
         }
-        document.getElementById('newGuestName').value = '';
-        document.getElementById('newGuestPhone').value = '';
-        document.getElementById('newGuestRelation').value = '';
-        alert(`Merged in ${fnName}!\n${existing.full_name} ke total ab ${existing.member_count} members ho gaye hain.`);
-        showToast(`Merged with ${existing.full_name} in ${fnName} (Total ${existing.member_count} heads)`);
-        go('s07');
-        return;
       }
 
       const newGuest = {
@@ -1335,7 +1345,7 @@
       showToast('Guest removed');
     };
 
-    // SHAGUN / CHANDLO: FUNCTION-SPECIFIC AUTO-MERGE + CUSTOM INVITE TYPE
+    // SHAGUN / CHANDLO: FUNCTION-SPECIFIC AUTO-MERGE WITH OK / CANCEL
     function renderShagun() {
       const box = document.getElementById('shagunListContainer');
       if (!box) return;
@@ -1380,27 +1390,32 @@
 
       if (existing) {
         const mergedTotal = Number(existing.amount || 0) + amount;
-        existing.amount = mergedTotal;
-        existing.custom_tag = customTag;
-        if (note) {
-          existing.gift_note = existing.gift_note ? `${existing.gift_note} + ${note}` : note;
+        const doMerge = confirm(
+          `${guestName} ki ₹${Number(existing.amount || 0).toLocaleString('en-IN')} ki entry pehle se ${ceremony} mein hai.\n\nOK = Merge karein (Total ₹${mergedTotal.toLocaleString('en-IN')})\nCancel = Alag se nayi entry save karein`
+        );
+
+        if (doMerge) {
+          existing.amount = mergedTotal;
+          existing.custom_tag = customTag;
+          if (note) {
+            existing.gift_note = existing.gift_note ? `${existing.gift_note} + ${note}` : note;
+          }
+          saveLocalBackup();
+          updateUI();
+          if (!String(existing.id).startsWith('local_')) {
+            updateDoc(doc(db, 'celebrations', state.familyCode, 'shagun_entries', existing.id), {
+              amount: mergedTotal,
+              custom_tag: customTag,
+              gift_note: existing.gift_note || ''
+            }).catch(() => {});
+          }
+          document.getElementById('shagunGuestName').value = '';
+          document.getElementById('shagunAmount').value = '';
+          document.getElementById('shagunNote').value = '';
+          showToast(`Merged in ${ceremony}: ${guestName} total ₹${mergedTotal.toLocaleString('en-IN')}`);
+          go('s10');
+          return;
         }
-        saveLocalBackup();
-        updateUI();
-        if (!String(existing.id).startsWith('local_')) {
-          updateDoc(doc(db, 'celebrations', state.familyCode, 'shagun_entries', existing.id), {
-            amount: mergedTotal,
-            custom_tag: customTag,
-            gift_note: existing.gift_note || ''
-          }).catch(() => {});
-        }
-        document.getElementById('shagunGuestName').value = '';
-        document.getElementById('shagunAmount').value = '';
-        document.getElementById('shagunNote').value = '';
-        alert(`Merged in ${ceremony}!\n${guestName} ka total ab ₹${mergedTotal.toLocaleString('en-IN')} ho gaya hai.`);
-        showToast(`Merged in ${ceremony}: ${guestName} total ₹${mergedTotal.toLocaleString('en-IN')}`);
-        go('s10');
-        return;
       }
 
       const newShagun = {
