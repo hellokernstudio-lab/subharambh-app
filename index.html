@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#B23A48" />
   <title>Subhआरंभ — Live Wedding & Shagun Planner</title>
   <link rel="manifest" href="./manifest.json" />
@@ -60,19 +60,29 @@
 
     .serif { font-family: 'Cormorant Garamond', serif; }
 
+    /* Clean top app bar (No fake clock / 5G) */
     .status-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 22px 6px;
-      font-size: 12.5px;
+      padding: calc(10px + env(safe-area-inset-top)) 20px 8px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--ink);
       background: var(--bg-phone);
       position: sticky;
       top: 0;
       z-index: 45;
+      border-bottom: 1px solid rgba(234, 224, 213, 0.6);
     }
+    .mini-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .mini-brand .subh { color: var(--crimson); }
+    .mini-brand .arambh { color: var(--gold); }
     .live-pill {
       font-size: 11px;
       font-weight: 700;
@@ -80,6 +90,10 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 99px;
     }
     .live-dot {
       width: 7px;
@@ -280,7 +294,7 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding: 8px 4px 10px;
+      padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
       z-index: 50;
     }
     @media (max-width: 460px) {
@@ -315,7 +329,7 @@
 
     .toast {
       position: fixed;
-      top: 70px;
+      top: calc(64px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       background: #2A2022;
@@ -330,61 +344,14 @@
       max-width: 90%;
       text-align: center;
     }
-
-    /* === ONBOARDING SCREENS (Splash / Login / OTP / Language) === */
-    #sa-onboarding {
-      position: fixed; inset: 0; z-index: 9999;
-      background: #FAF6F0; color: #2A2022;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      padding: 24px; text-align: center;
-    }
-    .sa-ob-screen { display: none; width: 100%; max-width: 380px; animation: saFade 0.35s ease; }
-    .sa-ob-screen.active { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    @keyframes saFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .sa-ob-logo {
-      width: 84px; height: 84px; border-radius: 22px;
-      background: #6B212A; color: #F7D89C; border: 2px solid #C59B27;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px; font-weight: 700; box-shadow: 0 8px 24px rgba(107,33,42,0.18);
-    }
-    .sa-ob-title { font-size: 26px; font-weight: 700; color: #6B212A; margin: 0; }
-    .sa-ob-sub { font-size: 13px; color: #6E5B5E; margin: -8px 0 6px; }
-    .sa-ob-input {
-      width: 100%; padding: 13px 14px; border-radius: 12px;
-      border: 1.5px solid #DFD3C3; background: #fff; font-size: 15px; box-sizing: border-box;
-    }
-    .sa-ob-btn {
-      width: 100%; padding: 14px; border-radius: 999px; border: none;
-      background: #6B212A; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
-    }
-    .sa-ob-btn-outline {
-      width: 100%; padding: 12px; border-radius: 999px;
-      border: 1.5px solid #DFD3C3; background: #fff; color: #2A2022;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-    .sa-ob-btn-dark { background: #1F1B1C; color: #fff; }
-    .sa-otp-row { display: flex; gap: 8px; justify-content: center; width: 100%; }
-    .sa-otp-box {
-      width: 44px; height: 50px; text-align: center; font-size: 20px; font-weight: 700;
-      border: 1.5px solid #DFD3C3; border-radius: 10px; background: #fff;
-    }
-    .sa-lang-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%;
-    }
-    .sa-lang-card {
-      padding: 12px 10px; border-radius: 12px; border: 1.5px solid #DFD3C3;
-      background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; color: #2A2022;
-    }
-    .sa-lang-card.selected { border-color: #6B212A; background: #FDF1F2; color: #6B212A; }
   </style>
 </head>
 <body>
   <div class="phone-frame">
-    <!-- Top Status Strip -->
+    <!-- Clean Top App Bar (Real online/offline status only — no fake 9:41/5G) -->
     <div class="status-strip">
-      <span id="clockText">9:41</span>
-      <span class="live-pill"><span id="netDot" class="live-dot"></span><span id="netLabel">5G • LIVE</span></span>
+      <span class="mini-brand"><span class="subh">Subh</span><span class="arambh">आरंभ</span></span>
+      <span class="live-pill"><span id="netDot" class="live-dot"></span><span id="netLabel">LIVE</span></span>
     </div>
 
     <div id="toastBox" class="toast"></div>
@@ -404,7 +371,7 @@
         <label>Mobile Number</label>
         <div class="phone-input-wrap">
           <span>+91</span>
-          <input id="loginPhone" type="tel" placeholder="9825012345" value="9825012345" />
+          <input id="loginPhone" type="tel" maxlength="10" placeholder="9825012345" value="9825012345" />
         </div>
 
         <label>Family Event Code (To sync all 6 devices)</label>
@@ -835,7 +802,7 @@
       <!-- 3. 6 Family Co-Host Logins -->
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
-          <strong style="font-size:14px; color:var(--crimson);">👨‍👩‍👧‍👦 6 Family Co-Host Logins</strong>
+          <strong style="font-size:14px; color:var(--crimson);">👨👩👧👦 6 Family Co-Host Logins</strong>
           <span id="dashFamilyCount" class="pill pill-sage">0 / 6 Logins</span>
         </div>
         <label>Member Name</label>
@@ -878,63 +845,6 @@
       <div class="nav-pop tap" onclick="go('s11')" title="E-Invite Studio">💌</div>
       <div class="nav-item tap" data-nav="events" onclick="go('s12')"><span class="nav-ico">🪔</span><span>Events</span></div>
       <div class="nav-item tap" data-nav="ledger" onclick="go('s10')"><span class="nav-ico">🎁</span><span>Shagun</span></div>
-    </div>
-  </div>
-
-  <!-- === 4-SCREEN ONBOARDING FLOW === -->
-  <div id="sa-onboarding" style="display:none;">
-    <!-- 01. Splash Screen -->
-    <div id="sa-step-1" class="sa-ob-screen active">
-      <div style="font-size:12px; color:#8A7250; letter-spacing:1px;">॥ श्री गणेशाय नमः ॥</div>
-      <div class="sa-ob-logo">शुभ</div>
-      <h1 class="sa-ob-title">Subh<span style="color:#C59B27;">आरंभ</span></h1>
-      <p class="sa-ob-sub">Every Celebration Begins with Grace</p>
-      <div style="font-size:11px; color:#8A7250; margin-top:20px;">Gujarati • Rajasthani • Marwadi</div>
-    </div>
-
-    <!-- 02. Login Page -->
-    <div id="sa-step-2" class="sa-ob-screen">
-      <h1 class="sa-ob-title" style="font-size:22px;">Subh<span style="color:#C59B27;">आरंभ</span></h1>
-      <div style="font-weight:700; font-size:18px;">Welcome to Subhआरंभ</div>
-      <p class="sa-ob-sub">Enter your mobile number to continue</p>
-      <input id="sa-mobile-input" class="sa-ob-input" type="tel" maxlength="10" placeholder="+91  Enter 10-digit mobile number" />
-      <button class="sa-ob-btn" onclick="saGoOtp()">Get OTP →</button>
-      <button class="sa-ob-btn-outline" onclick="saShowStep(4)">Continue with Google</button>
-      <button class="sa-ob-btn sa-ob-btn-dark" onclick="saShowStep(4)">Continue with Apple</button>
-    </div>
-
-    <!-- 03. OTP Verification -->
-    <div id="sa-step-3" class="sa-ob-screen">
-      <h1 class="sa-ob-title" style="font-size:22px;">Subh<span style="color:#C59B27;">आरंभ</span></h1>
-      <div style="font-weight:700; font-size:18px;">Enter 6-Digit OTP</div>
-      <p id="sa-otp-msg" class="sa-ob-sub">Sent to your mobile number</p>
-      <div class="sa-otp-row">
-        <input class="sa-otp-box" maxlength="1" oninput="saOtpNext(this)" />
-        <input class="sa-otp-box" maxlength="1" oninput="saOtpNext(this)" />
-        <input class="sa-otp-box" maxlength="1" oninput="saOtpNext(this)" />
-        <input class="sa-otp-box" maxlength="1" oninput="saOtpNext(this)" />
-        <input class="sa-otp-box" maxlength="1" oninput="saOtpNext(this)" />
-        <input class="sa-otp-box" maxlength="1" oninput="saOtpNext(this)" />
-      </div>
-      <button class="sa-ob-btn" onclick="saShowStep(4)">Verify &amp; Continue →</button>
-      <button class="sa-ob-btn-outline" onclick="saShowStep(2)">← Change Number</button>
-    </div>
-
-    <!-- 04. Choose App Language -->
-    <div id="sa-step-4" class="sa-ob-screen">
-      <div style="font-weight:700; font-size:19px; color:#6B212A;">Choose App Language</div>
-      <p class="sa-ob-sub">Select your preferred language</p>
-      <div class="sa-lang-grid" id="sa-lang-grid">
-        <div class="sa-lang-card selected" onclick="saSelectLang(this,'English')">English</div>
-        <div class="sa-lang-card" onclick="saSelectLang(this,'हिन्दी')">हिन्दी</div>
-        <div class="sa-lang-card" onclick="saSelectLang(this,'ગુજરાતી')">ગુજરાતી</div>
-        <div class="sa-lang-card" onclick="saSelectLang(this,'मराठी')">मराठी</div>
-        <div class="sa-lang-card" onclick="saSelectLang(this,'தமிழ்')">தமிழ்</div>
-        <div class="sa-lang-card" onclick="saSelectLang(this,'తెలుగు')">తెలుగు</div>
-        <div class="sa-lang-card" onclick="saSelectLang(this,'বাংলা')">বাংলা</div>
-        <div class="sa-lang-card" onclick="saSelectLang(this,'ಕನ್ನಡ')">ಕನ್ನಡ</div>
-      </div>
-      <button id="sa-lang-btn" class="sa-ob-btn" onclick="saFinishOnboarding()">Continue with English →</button>
     </div>
   </div>
 
@@ -1072,10 +982,8 @@
       if (!t) return;
       t.textContent = msg;
       t.style.display = 'block';
-      t.style.zIndex = '99999';
-      t.style.top = '70px';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4500);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4000);
     };
 
     function updateNetBadge() {
@@ -1084,7 +992,7 @@
       if (!dot || !lbl) return;
       if (navigator.onLine) {
         dot.classList.remove('offline');
-        lbl.textContent = '5G • LIVE';
+        lbl.textContent = 'LIVE';
       } else {
         dot.classList.add('offline');
         lbl.textContent = 'OFFLINE';
@@ -1093,16 +1001,6 @@
     window.addEventListener('online', () => { updateNetBadge(); showToast('🟢 Online — Cloud sync active'); });
     window.addEventListener('offline', () => { updateNetBadge(); showToast('🟠 Offline Mode — Saving to phone'); });
     updateNetBadge();
-
-    function updateClock() {
-      const now = new Date();
-      const h = now.getHours();
-      const m = String(now.getMinutes()).padStart(2, '0');
-      const el = document.getElementById('clockText');
-      if (el) el.textContent = `${h}:${m}`;
-    }
-    updateClock();
-    setInterval(updateClock, 30000);
 
     const loginCodeInp = document.getElementById('loginFamilyCode');
     if (loginCodeInp) {
@@ -1320,7 +1218,6 @@
       go('s06');
     };
 
-    // GUESTS: FUNCTION-SPECIFIC AUTO-MERGE WITH OK / CANCEL
     window.renderGuests = function() {
       const box = document.getElementById('guestListContainer');
       if (!box) return;
@@ -1449,7 +1346,6 @@
       showToast('Guest removed');
     };
 
-    // SHAGUN / CHANDLO: FUNCTION-SPECIFIC AUTO-MERGE WITH OK / CANCEL
     function renderShagun() {
       const box = document.getElementById('shagunListContainer');
       if (!box) return;
@@ -1559,7 +1455,6 @@
       showToast('Entry removed');
     };
 
-    // EVENTS & CHECKLISTS: ADD, DELETE
     function renderEvents() {
       const box = document.getElementById('eventsListContainer');
       if (!box) return;
@@ -1687,7 +1582,6 @@
       renderEvents();
     };
 
-    // SETTINGS, EXPORT & FAMILY CO-HOSTS
     function renderFamily() {
       const box = document.getElementById('familyMembersList');
       if (!box) return;
@@ -1762,7 +1656,6 @@
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     };
 
-    // DIRECT FORMATTED PDF BACKUP REPORT (NO JSON, NO PRINT DIALOG)
     window.exportFullReportPDF = function() {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         return showToast('PDF library load ho rahi hai, 2 second baad phir try karein');
@@ -1776,7 +1669,6 @@
       const totalHeads = state.guests.reduce((sum, g) => sum + Number(g.member_count || 1), 0);
       const confHeads = state.guests.filter(g => g.rsvp_status === 'Confirmed').reduce((sum, g) => sum + Number(g.member_count || 1), 0);
 
-      // Header Banner
       pdf.setFillColor(178, 58, 72);
       pdf.rect(0, 0, 210, 32, 'F');
       pdf.setTextColor(255, 255, 255);
@@ -1788,7 +1680,6 @@
       pdf.text(`${couple}  |  Date: ${c.wedding_date || ''}  |  Venue: ${c.city_venue || ''}`, 14, 22);
       pdf.text(`Family Code: ${state.familyCode}  |  Budget: Rs. ${Number(c.total_budget || 0).toLocaleString('en-IN')}`, 14, 28);
 
-      // Summary Boxes
       pdf.setTextColor(42, 32, 34);
       pdf.setFillColor(251, 244, 228);
       pdf.roundedRect(14, 38, 58, 16, 2, 2, 'F');
@@ -1812,7 +1703,6 @@
 
       let y = 64;
 
-      // 1. Guest Directory Table
       pdf.setFontSize(13);
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(178, 58, 72);
@@ -1842,7 +1732,6 @@
 
       y = pdf.lastAutoTable.finalY + 10;
 
-      // 2. Shagun / Chandlo Ledger Table
       pdf.setFontSize(13);
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(30, 111, 80);
@@ -1872,7 +1761,6 @@
 
       y = pdf.lastAutoTable.finalY + 10;
 
-      // 3. Events & Checklists Table
       pdf.setFontSize(13);
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(178, 58, 72);
@@ -1898,7 +1786,6 @@
         margin: { left: 14, right: 14 }
       });
 
-      // 4. Family Co-Hosts Table
       if (state.family.length > 0) {
         y = pdf.lastAutoTable.finalY + 10;
         pdf.setFontSize(13);
@@ -1986,7 +1873,6 @@
       go('s02');
     };
 
-    // GALLERY IMAGE & VIDEO UPLOAD (PERMANENT INDEXEDDB STORAGE)
     const MEDIA_DB_NAME = 'subharambh_media_db';
     const MEDIA_STORE = 'invites';
 
@@ -2106,7 +1992,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank');
     };
 
-    // 5-IN-1 BUILT-IN INVITE STUDIO
     async function renderInviteStudio() {
       try {
         const savedMedia = await loadMediaFromIndexedDB();
@@ -2247,7 +2132,6 @@
       showToast('Invite PNG image saved!');
     };
 
-    // DIRECT FULL-PAGE ALL-CARDS PDF DOWNLOAD (NO PRINT POPUP)
     window.printCardAsPDF = function() {
       const keys = Object.keys(state.ceremonyCards);
       if (keys.length === 0) return showToast('No cards to export');
@@ -2368,39 +2252,6 @@
       const url = fullPhone ? `https://wa.me/${fullPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(url, '_blank');
     };
-  </script>
-
-  <script>
-    let saSelectedLang = 'English';
-    function saShowStep(n) {
-      document.querySelectorAll('.sa-ob-screen').forEach(s => s.classList.remove('active'));
-      const el = document.getElementById('sa-step-' + n);
-      if (el) el.classList.add('active');
-    }
-    function saGoOtp() {
-      const num = document.getElementById('sa-mobile-input').value.trim();
-      document.getElementById('sa-otp-msg').textContent = num ? `Sent to +91 ${num}` : 'Demo OTP: enter any 6 digits';
-      saShowStep(3);
-    }
-    function saOtpNext(el) {
-      if (el.value.length === 1 && el.nextElementSibling) el.nextElementSibling.focus();
-    }
-    function saSelectLang(el, lang) {
-      saSelectedLang = lang;
-      document.querySelectorAll('.sa-lang-card').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
-      document.getElementById('sa-lang-btn').textContent = `Continue with ${lang} →`;
-    }
-    function saFinishOnboarding() {
-      localStorage.setItem('sa_onboarding_done', '1');
-      localStorage.setItem('sa_app_lang', saSelectedLang);
-      document.getElementById('sa-onboarding').style.display = 'none';
-    }
-    // Show onboarding on first visit
-    if (!localStorage.getItem('sa_onboarding_done')) {
-      document.getElementById('sa-onboarding').style.display = 'flex';
-      setTimeout(() => saShowStep(2), 2000);
-    }
   </script>
 
   <script>
