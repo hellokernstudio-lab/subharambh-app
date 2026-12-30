@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#B23A48" />
+  <meta name="theme-color" content="#FAF6F0" />
   <title>Shubhआरंभ — Live Wedding & Shagun Planner</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -96,13 +96,12 @@
     .bms-sec-title { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 10px; }
     .bms-sec-title h3 { font-size: 16px; color: var(--ink); }
     .bms-sec-title a { font-size: 12px; color: var(--crimson); font-weight: 700; cursor: pointer; }
-    .bms-posters { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
-    .bms-posters::-webkit-scrollbar { display: none; }
-    .bms-poster { min-width: 132px; background: #FFF; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; flex-shrink: 0; }
-    .bms-poster-top { height: 78px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #FFF; }
-    .bms-poster-body { padding: 10px; }
-    .bms-poster-body strong { font-size: 13px; display: block; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bms-poster-body p { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .bms-posters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 14px; }
+    .bms-poster { width: 100%; background: #FFF; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; }
+    .bms-poster-top { height: 88px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #FFF; }
+    .bms-poster-body { padding: 10px 12px; }
+    .bms-poster-body strong { font-size: 13.5px; display: block; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bms-poster-body p { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(20,12,14,0.58); z-index: 300; display: none; align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.open { display: flex; }
@@ -186,24 +185,24 @@
       </div>
     </div>
 
-    <!-- S06: CLEAN HOME DASHBOARD -->
+    <!-- S06: CLEAN HOME DASHBOARD (2x2 GRID + ADMIN ICON) -->
     <div id="s06" class="screen">
       <div class="bms-header">
         <div>
           <p id="welcomeUserText" style="font-size:11px; color:var(--muted); font-weight:600;">Namaste</p>
           <div class="brand-logo" style="font-size:24px;"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></div>
-          <div class="bms-loc" onclick="go('s20')">Code: <span id="heroCodeBadge">AUTO</span> ▾</div>
+          <div class="bms-loc" onclick="go('s20')"><span id="lblCodePrefix">Code</span>: <span id="heroCodeBadge">AUTO</span> ▾</div>
         </div>
         <div style="display:flex; gap:8px;">
           <button class="del-btn tap" style="background:#FFF; color:var(--ink); border-color:var(--border); width:36px; height:36px;" onclick="openGlobalSearch()" title="Search All">🔍</button>
-          <button class="del-btn tap" style="background:#FFF; color:var(--crimson); border-color:var(--border); width:36px; height:36px;" onclick="go('s18')" title="Profile & Admin">⚙️</button>
+          <button class="del-btn tap" style="background:#FFF; color:var(--crimson); border-color:var(--border); width:36px; height:36px; font-size:16px;" onclick="go('s18')" title="Profile & Admin">👤</button>
         </div>
       </div>
 
       <div class="card hero-card tap" onclick="go('s19')" style="cursor:pointer; margin-top:4px;">
         <div class="row" style="margin-bottom:4px;">
-          <span class="pill" style="background:rgba(255,255,255,0.2); color:#FFF;">WEDDING</span>
-          <span style="font-size:11.5px; opacity:0.9;">Edit ›</span>
+          <span id="lblWeddingPill" class="pill" style="background:rgba(255,255,255,0.2); color:#FFF;">WEDDING</span>
+          <span id="lblEditBtn" style="font-size:11.5px; opacity:0.9;">Edit ›</span>
         </div>
         <h2 id="heroCoupleTitle" class="serif" style="color:#FFF; font-size:28px; margin:2px 0;">Bride &amp; Groom</h2>
         <p id="heroDateVenue" style="font-size:12.5px; opacity:0.92;">16 Feb 2027 • Rajkot</p>
@@ -222,7 +221,7 @@
 
       <div class="bms-sec-title">
         <h3 id="lblUpcomingEvents">Upcoming Events</h3>
-        <a onclick="go('s12')">See All ›</a>
+        <a id="lblSeeAll" onclick="go('s12')">See All ›</a>
       </div>
       <div id="dashPosterRow" class="bms-posters"></div>
     </div>
@@ -404,7 +403,7 @@
       <div id="checklistItemsContainer"></div>
     </div>
 
-    <!-- S18: ADMIN / PROFILE HUB (CLEAN MENU LIST) -->
+    <!-- S18: ADMIN / PROFILE HUB -->
     <div id="s18" class="screen">
       <h2>Profile &amp; Admin</h2><p class="sub">Manage account, wedding &amp; settings</p>
       <div class="card" style="background:linear-gradient(135deg,#B23A48 0%,#7A202B 100%); color:#FFF; border:none;">
@@ -554,7 +553,7 @@
     });
     const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
     const auth = getAuth(app);
-    const STORAGE_KEY = 'shubharambh_v11';
+    const STORAGE_KEY = 'shubharambh_v12';
 
     const INDIAN_LANGUAGES = [
       { code: 'en', name: 'English', native: 'English' },
@@ -573,9 +572,9 @@
     ];
 
     const UI_STRINGS = {
-      en: { home: 'Home', guests: 'Guests', events: 'Events', shagun: 'Shagun', confG: 'CONFIRMED GUESTS', shRec: 'SHAGUN RECEIVED', upEv: 'Upcoming Events', gDir: 'Guest Directory', evTitle: 'Events & Functions', shTitle: 'Shagun / Chandlo' },
-      hi: { home: 'होम', guests: 'मेहमान', events: 'कार्यक्रम', shagun: 'शगुन', confG: 'कन्फर्म मेहमान', shRec: 'मिला शगुन', upEv: 'आने वाले कार्यक्रम', gDir: 'मेहमान सूची', evTitle: 'कार्यक्रम और रस्में', shTitle: 'शगुन / नेग' },
-      gu: { home: 'હોમ', guests: 'મહેમાન', events: 'પ્રસંગ', shagun: 'ચાંદલો', confG: 'કન્ફર્મ મહેમાન', shRec: 'મળેલ ચાંદલો', upEv: 'આવનારા પ્રસંગો', gDir: 'મહેમાન યાદી', evTitle: 'પ્રસંગો અને વિધિ', shTitle: 'ચાંદલો / શગુન' }
+      en: { home: 'Home', guests: 'Guests', events: 'Events', shagun: 'Shagun', confG: 'CONFIRMED GUESTS', shRec: 'SHAGUN RECEIVED', upEv: 'Upcoming Events', gDir: 'Guest Directory', evTitle: 'Events & Functions', shTitle: 'Shagun / Chandlo', namaste: 'Namaste', code: 'Code', wedding: 'WEDDING', edit: 'Edit ›', seeAll: 'See All ›' },
+      hi: { home: 'होम', guests: 'मेहमान', events: 'कार्यक्रम', shagun: 'शगुन', confG: 'कन्फर्म मेहमान', shRec: 'मिला शगुन', upEv: 'आने वाले कार्यक्रम', gDir: 'मेहमान सूची', evTitle: 'कार्यक्रम और रस्में', shTitle: 'शगुन / नेग', namaste: 'नमस्ते', code: 'कोड', wedding: 'विवाह', edit: 'बदलें ›', seeAll: 'सभी देखें ›' },
+      gu: { home: 'હોમ', guests: 'મહેમાન', events: 'પ્રસંગ', shagun: 'ચાંદલો', confG: 'કન્ફર્મ મહેમાન', shRec: 'મળેલ ચાંદલો', upEv: 'આવનારા પ્રસંગો', gDir: 'મહેમાન યાદી', evTitle: 'પ્રસંગો અને વિધિ', shTitle: 'ચાંદલો / શગુન', namaste: 'નમસ્તે', code: 'કોડ', wedding: 'લગ્ન', edit: 'ફેરફાર ›', seeAll: 'બધા જુઓ ›' }
     };
 
     function generateFamilyCode() { return 'SHUBH-' + Math.floor(1000 + Math.random() * 9000); }
@@ -609,6 +608,8 @@
       setTxt('navHomeTxt', t.home); setTxt('navGuestsTxt', t.guests); setTxt('navEventsTxt', t.events); setTxt('navShagunTxt', t.shagun);
       setTxt('lblConfGuests', t.confG); setTxt('lblShagunRec', t.shRec); setTxt('lblUpcomingEvents', t.upEv);
       setTxt('lblGuestDir', t.gDir); setTxt('lblEventsTitle', t.evTitle); setTxt('lblShagunTitle', t.shTitle);
+      setTxt('lblCodePrefix', t.code); setTxt('lblWeddingPill', t.wedding); setTxt('lblEditBtn', t.edit); setTxt('lblSeeAll', t.seeAll);
+      setTxt('welcomeUserText', `${t.namaste}, ${(state.userName || 'Host').split(' ')[0]}`);
     }
 
     window.renderLangGrid = () => {
@@ -649,7 +650,7 @@
       if (state.userName) enterDashboard(false);
       else if (!state.langSelected) go('s00', true);
       else go('s02', true);
-    }, 1500);
+    }, 1400);
 
     let generatedOtp = '';
     window.requestDemoOtp = () => {
@@ -732,8 +733,8 @@
     };
 
     function updateUI() {
+      applyLanguage();
       const c = state.celebration || {}, couple = `${c.bride_name||'Bride'} & ${c.groom_name||'Groom'}`, fmtDate = formatDisplayDate(c.wedding_date);
-      setTxt('welcomeUserText', `Namaste, ${(state.userName||'Host').split(' ')[0]}`);
       setTxt('heroCoupleTitle', couple); setTxt('heroDateVenue', `${fmtDate} • ${c.city_venue||'Rajkot'}`);
       setTxt('heroCodeBadge', state.familyCode); setTxt('inviteCodeBadge', state.familyCode); setTxt('familyCodeCard', state.familyCode);
 
@@ -767,7 +768,7 @@
       const opts = Array.from(new Set([...(state.customInviteTypes||[]), ...state.events.map(e => e.title)]));
       ['newGuestFunction', 'shagunCeremony'].forEach(id => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join(''); if (selVal && opts.includes(selVal)) el.value = selVal; });
     }
-    window.addCustomCategoryPrompt = (id) => { const n = prompt('Custom Ceremony Name:'); if (!n?.trim()) return; state.customInviteTypes.push(n.trim()); saveLocalBackup(); populateDropdowns(n.trim()); };
+    window.addCustomCategoryPrompt = () => { const n = prompt('Custom Ceremony Name:'); if (!n?.trim()) return; state.customInviteTypes.push(n.trim()); saveLocalBackup(); populateDropdowns(n.trim()); };
     window.openAddGuestScreen = () => { populateDropdowns(); go('s08'); };
     window.openRecordShagunScreen = () => { populateDropdowns(); go('s15'); };
 
@@ -862,7 +863,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+r.map(x=>x.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'})); a.download=`ShubhArambh_${state.familyCode}.csv`; a.click();
     };
 
-    const MEDIA_DB = 'shubharambh_media_v11'; let upFile = null, upUrl = '';
+    const MEDIA_DB = 'shubharambh_media_v12'; let upFile = null, upUrl = '';
     function openMDB() { return new Promise((res,rej)=>{ const rq=indexedDB.open(MEDIA_DB,1); rq.onupgradeneeded=e=>e.target.result.createObjectStore('inv'); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
     function showMediaPreview(file) {
       if (!file) return; upFile=file; if (upUrl) URL.revokeObjectURL(upUrl); upUrl=URL.createObjectURL(file);
