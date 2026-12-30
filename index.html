@@ -30,20 +30,28 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg-outer);
       color: var(--ink);
       display: flex;
       justify-content: center;
-      min-height: 100vh;
+      margin: 0;
       padding: 8px 0;
     }
 
     .phone-frame {
       width: 100%;
       max-width: 420px;
-      min-height: 96vh;
+      height: 96dvh;
       background: var(--bg-phone);
       border: 3.5px solid #2A1E22;
       border-radius: 34px;
@@ -51,16 +59,24 @@
       padding-bottom: 86px;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.14);
       overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
     }
 
     @media (max-width: 460px) {
       body { padding: 0; }
-      .phone-frame { border: none; border-radius: 0; min-height: 100vh; max-width: 100%; }
+      .phone-frame {
+        border: none;
+        border-radius: 0;
+        height: 100dvh;
+        max-width: 100%;
+      }
     }
 
     .serif { font-family: 'Cormorant Garamond', serif; }
 
-    /* Clean top app bar (No fake clock / 5G) */
+    /* Clean top app bar (No fake clock, 5G, or LIVE pill) */
     .status-strip {
       display: flex;
       justify-content: space-between;
@@ -77,32 +93,12 @@
     }
     .mini-brand {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 700;
       line-height: 1;
     }
     .mini-brand .subh { color: var(--crimson); }
     .mini-brand .arambh { color: var(--gold); }
-    .live-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #FFF;
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 99px;
-    }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #1E9E63;
-      display: inline-block;
-    }
-    .live-dot.offline { background: #D9822B; }
 
     .screen { display: none; padding: 14px 20px 20px; animation: fadeIn 0.2s ease; }
     .screen.active { display: block; }
@@ -348,10 +344,9 @@
 </head>
 <body>
   <div class="phone-frame">
-    <!-- Clean Top App Bar (Real online/offline status only — no fake 9:41/5G) -->
+    <!-- Clean Top App Bar -->
     <div class="status-strip">
       <span class="mini-brand"><span class="subh">Subh</span><span class="arambh">आरंभ</span></span>
-      <span class="live-pill"><span id="netDot" class="live-dot"></span><span id="netLabel">LIVE</span></span>
     </div>
 
     <div id="toastBox" class="toast"></div>
@@ -614,7 +609,7 @@
       </div>
     </div>
 
-    <!-- SCREEN S11: E-INVITE STUDIO (GALLERY UPLOAD + 5-IN-1 CARDS) -->
+    <!-- SCREEN S11: E-INVITE STUDIO -->
     <div id="s11" class="screen">
       <div class="row" style="margin-bottom:8px;">
         <div>
@@ -624,7 +619,6 @@
         <span id="inviteCodeBadge" class="pill pill-gold">SHUBH-2027</span>
       </div>
 
-      <!-- Gallery Image / Video Upload Box -->
       <div class="card" style="background:var(--gold-soft); border-color:#EAD7A8;">
         <div class="row">
           <div>
@@ -647,10 +641,8 @@
         </div>
       </div>
 
-      <!-- Ceremony Selector Chips -->
       <div class="chip-scroll" id="ceremonyChipsBar"></div>
 
-      <!-- Live Built-in Card Preview -->
       <div id="inviteCardPreview" class="invite-canvas theme-royal" style="margin-bottom:14px;">
         <p style="font-size:11px; letter-spacing:1.8px; text-transform:uppercase; opacity:0.85;">॥ श्री गणेशाय नमः ॥</p>
         <h3 id="cardCeremonyTitle" class="serif" style="font-size:28px; color:var(--gold); margin:6px 0 2px;">Shubh Vivah</h3>
@@ -662,7 +654,6 @@
         <p id="cardFooterNote" style="font-size:11px; margin-top:14px; opacity:0.8;">Your presence is our greatest blessing</p>
       </div>
 
-      <!-- Card Customization Controls -->
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <strong style="font-size:13px;">Customize Built-in Card</strong>
@@ -763,7 +754,7 @@
       <div id="checklistItemsContainer"></div>
     </div>
 
-    <!-- SCREEN S18: SETTINGS, DATA EXTRACT & FAMILY CO-HOSTS -->
+    <!-- SCREEN S18: SETTINGS, DATA EXTRACT, FAMILY CO-HOSTS & ACCOUNT CONNECT -->
     <div id="s18" class="screen">
       <div class="row" style="margin-bottom:10px;">
         <div>
@@ -773,7 +764,6 @@
         <button class="pill pill-crimson tap" style="border:none; cursor:pointer;" onclick="go('s06')">✕ Back</button>
       </div>
 
-      <!-- 1. Wedding Profile & Code Settings -->
       <div class="card" style="background:var(--gold-soft); border-color:#EAD7A8;">
         <div class="row" style="margin-bottom:8px;">
           <div>
@@ -789,7 +779,6 @@
         <button class="btn btn-primary tap" style="padding:10px; font-size:13px;" onclick="go('s19')">✏️ Edit Couple Names, Date, Venue &amp; Budget</button>
       </div>
 
-      <!-- 2. Extract Data (Direct PDF Report / Excel CSV) -->
       <div class="card">
         <strong style="font-size:14px; color:var(--crimson); display:block; margin-bottom:4px;">📤 Extract &amp; Download Wedding Backup</strong>
         <p style="font-size:11.5px; color:var(--muted); margin-bottom:12px;">Saara data proper formatted PDF Report ya Excel sheet mein direct download karein</p>
@@ -799,10 +788,9 @@
         </div>
       </div>
 
-      <!-- 3. 6 Family Co-Host Logins -->
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
-          <strong style="font-size:14px; color:var(--crimson);">👨👩👧👦 6 Family Co-Host Logins</strong>
+          <strong style="font-size:14px; color:var(--crimson);">👨‍👩‍👧‍👦 6 Family Co-Host Logins</strong>
           <span id="dashFamilyCount" class="pill pill-sage">0 / 6 Logins</span>
         </div>
         <label>Member Name</label>
@@ -828,7 +816,25 @@
 
       <div id="familyMembersList"></div>
 
-      <!-- 4. Separate Switch Code & Logout Controls -->
+      <!-- Optional Connect Google / Email / Apple Account -->
+      <div class="card">
+        <strong style="font-size:14px; color:var(--crimson); display:block; margin-bottom:4px;">🔗 Connect Your Account (Optional)</strong>
+        <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">Backup &amp; easy login ke liye Google, Email ya Apple ID connect karein</p>
+        <p id="linkedAccountStatus" style="font-size:12px; font-weight:600; color:var(--sage); margin-bottom:10px;">Status: Connected with Family Code only</p>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn btn-outline tap" style="font-size:13px; padding:10px; border-color:#E5DBD0; color:var(--ink);" onclick="connectGoogleAccount()">
+            🌐 Connect Google Account
+          </button>
+          <button class="btn btn-outline tap" style="font-size:13px; padding:10px; border-color:#E5DBD0; color:var(--ink);" onclick="connectEmailAccount()">
+            ✉️ Connect Email &amp; Password
+          </button>
+          <button class="btn tap" style="font-size:13px; padding:10px; background:#1F1B1C; color:#FFF;" onclick="connectAppleAccount()">
+             Connect Apple / iPhone
+          </button>
+        </div>
+      </div>
+
       <div class="card">
         <strong style="font-size:14px; display:block; margin-bottom:10px;">🔐 Account &amp; Workspace Session</strong>
         <div class="grid-2">
@@ -855,6 +861,10 @@
       doc, getDoc, setDoc, updateDoc, deleteDoc,
       collection, addDoc, onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import {
+      getAuth, GoogleAuthProvider, OAuthProvider,
+      signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCAdjHAnAAwD9uhxzuNvp_vRHGMvqq0UxI",
@@ -869,6 +879,7 @@
     const db = initializeFirestore(app, {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     });
+    const auth = getAuth(app);
 
     const STORAGE_KEY = 'subharambh_offline_v9';
 
@@ -876,6 +887,7 @@
       userName: 'Pratiksha Geraiya',
       userPhone: '9825012345',
       familyCode: 'SHUBH-2027',
+      linkedAccount: '',
       celebration: {
         bride_name: 'Bride',
         groom_name: 'Groom',
@@ -924,6 +936,55 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
+
+    function updateLinkedStatus(label) {
+      state.linkedAccount = label;
+      saveLocalBackup();
+      const el = document.getElementById('linkedAccountStatus');
+      if (el) el.textContent = label ? `Status: Connected with ${label}` : 'Status: Connected with Family Code only';
+    }
+
+    window.connectGoogleAccount = async function() {
+      try {
+        const provider = new GoogleAuthProvider();
+        const res = await signInWithPopup(auth, provider);
+        updateLinkedStatus(`Google (${res.user.email})`);
+        showToast('Google account connected!');
+      } catch (err) {
+        showToast('Firebase Console mein Google Sign-In enable karein');
+      }
+    };
+
+    window.connectEmailAccount = async function() {
+      const email = prompt('Enter your Email ID:');
+      if (!email || !email.trim()) return;
+      const pass = prompt('Create/Enter Password (min 6 characters):');
+      if (!pass || pass.length < 6) return showToast('Password min 6 characters ka hona chahiye');
+      try {
+        const res = await createUserWithEmailAndPassword(auth, email.trim(), pass);
+        updateLinkedStatus(`Email (${res.user.email})`);
+        showToast('Email account connected!');
+      } catch (err) {
+        try {
+          const res = await signInWithEmailAndPassword(auth, email.trim(), pass);
+          updateLinkedStatus(`Email (${res.user.email})`);
+          showToast('Email account connected!');
+        } catch (e) {
+          showToast('Email connect nahi ho paya — details ya Firebase settings check karein');
+        }
+      }
+    };
+
+    window.connectAppleAccount = async function() {
+      try {
+        const provider = new OAuthProvider('apple.com');
+        const res = await signInWithPopup(auth, provider);
+        updateLinkedStatus(`Apple (${res.user.email || 'Connected'})`);
+        showToast('Apple account connected!');
+      } catch (err) {
+        showToast('Apple Sign-In ke liye Apple Developer + Firebase setup chahiye');
+      }
+    };
 
     function normalizeText(val) {
       let s = String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -986,22 +1047,6 @@
       window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4000);
     };
 
-    function updateNetBadge() {
-      const dot = document.getElementById('netDot');
-      const lbl = document.getElementById('netLabel');
-      if (!dot || !lbl) return;
-      if (navigator.onLine) {
-        dot.classList.remove('offline');
-        lbl.textContent = 'LIVE';
-      } else {
-        dot.classList.add('offline');
-        lbl.textContent = 'OFFLINE';
-      }
-    }
-    window.addEventListener('online', () => { updateNetBadge(); showToast('🟢 Online — Cloud sync active'); });
-    window.addEventListener('offline', () => { updateNetBadge(); showToast('🟠 Offline Mode — Saving to phone'); });
-    updateNetBadge();
-
     const loginCodeInp = document.getElementById('loginFamilyCode');
     if (loginCodeInp) {
       loginCodeInp.addEventListener('input', () => {
@@ -1032,7 +1077,8 @@
 
       if (screenId === 's11') renderInviteStudio();
       updateUI();
-      window.scrollTo(0, 0);
+      const frame = document.querySelector('.phone-frame');
+      if (frame) frame.scrollTop = 0;
     };
 
     window.loginAndSync = async function() {
@@ -1160,6 +1206,13 @@
       setTxt('inviteCodeBadge', state.familyCode);
       setTxt('familyCodeCard', state.familyCode);
       setTxt('budgetDisplayTotal', '₹' + Number(c.total_budget || 1850000).toLocaleString('en-IN'));
+
+      const linkedEl = document.getElementById('linkedAccountStatus');
+      if (linkedEl) {
+        linkedEl.textContent = state.linkedAccount
+          ? `Status: Connected with ${state.linkedAccount}`
+          : 'Status: Connected with Family Code only';
+      }
 
       const editBride = document.getElementById('editBride');
       if (editBride && !editBride.value) editBride.value = c.bride_name || '';
@@ -1582,6 +1635,7 @@
       renderEvents();
     };
 
+    // FAMILY CO-HOSTS: EDIT, DIRECT WHATSAPP INVITE & DELETE
     function renderFamily() {
       const box = document.getElementById('familyMembersList');
       if (!box) return;
@@ -1592,17 +1646,63 @@
       box.innerHTML = state.family.map(f => {
         const ini = (f.full_name || 'F').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
         return `<div class="card row">
-          <div style="display:flex; gap:10px; align-items:center;">
+          <div style="display:flex; gap:10px; align-items:center; flex:1; min-width:0;">
             <div class="avatar">${ini}</div>
-            <div>
-              <strong style="font-size:14px;">${f.full_name}</strong>
-              <p style="font-size:11px; color:var(--muted);">${f.role || 'Co-Host'} • ${f.phone || ''}</p>
+            <div style="overflow:hidden;">
+              <strong style="font-size:14px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${f.full_name}</strong>
+              <p style="font-size:11px; color:var(--muted);">${f.role || 'Co-Host'} ${f.relation ? '• ' + f.relation : ''} • ${f.phone || ''}</p>
             </div>
           </div>
-          <button class="del-btn tap" title="Remove Member" onclick="deleteFamilyMemberFromDB('${f.id}')">🗑️</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="del-btn tap" style="background:#E7F5EF; color:#1E6F50; border-color:#B8E0CE;" title="Send WhatsApp Invite" onclick="sendFamilyInviteWhatsApp('${f.id}')">📲</button>
+            <button class="del-btn tap" style="background:#FBF4E4; color:#8A6514; border-color:#EAD7A8;" title="Edit Member" onclick="editFamilyMember('${f.id}')">✏️</button>
+            <button class="del-btn tap" title="Remove Member" onclick="deleteFamilyMemberFromDB('${f.id}')">🗑️</button>
+          </div>
         </div>`;
       }).join('');
     }
+
+    window.sendFamilyInviteWhatsApp = function(id) {
+      const f = state.family.find(m => m.id === id);
+      if (!f) return;
+      const c = state.celebration || {};
+      const cleanPhone = (f.phone || '').replace(/\D/g, '');
+      const fullPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+      const msg = encodeURIComponent(
+        `Namaste *${f.full_name}* ji 🙏,\n\nAapko *Subhआरंभ* wedding app mein *${f.role || 'Co-Host'}* ke roop mein add kiya gaya hai (*${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*).\n\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
+      );
+      window.open(fullPhone ? `https://wa.me/${fullPhone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+    };
+
+    window.editFamilyMember = function(id) {
+      const f = state.family.find(m => m.id === id);
+      if (!f) return;
+      const newName = prompt('Member Name:', f.full_name || '');
+      if (newName === null) return;
+      const newPhone = prompt('Mobile Number:', f.phone || '');
+      if (newPhone === null) return;
+      const newRole = prompt('Role (Admin / Shagun Desk / Guest Coordinator):', f.role || 'Admin');
+      if (newRole === null) return;
+      const newRelation = prompt('Relation:', f.relation || '');
+      if (newRelation === null) return;
+
+      f.full_name = newName.trim() || f.full_name;
+      f.phone = newPhone.trim() || f.phone;
+      f.role = newRole.trim() || f.role;
+      f.relation = newRelation.trim();
+
+      saveLocalBackup();
+      updateUI();
+      if (!String(id).startsWith('local_')) {
+        updateDoc(doc(db, 'celebrations', state.familyCode, 'family_members', id), {
+          full_name: f.full_name,
+          phone: f.phone,
+          role: f.role,
+          relation: f.relation
+        }).catch(() => {});
+      }
+      showToast(`${f.full_name} updated!`);
+    };
 
     window.addFamilyMemberToDB = function() {
       if (state.family.length >= 6) return showToast('Maximum 6 family logins reached!');
@@ -1628,6 +1728,7 @@
       document.getElementById('famPhone').value = '';
       document.getElementById('famRelation').value = '';
       showToast('Family Co-Host added!');
+      sendFamilyInviteWhatsApp(newFam.id);
     };
 
     window.deleteFamilyMemberFromDB = function(id) {
