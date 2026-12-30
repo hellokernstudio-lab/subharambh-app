@@ -30,7 +30,6 @@
     @media (max-width: 460px) { body { padding: 0; } .phone-frame { border: none; border-radius: 0; height: 100dvh; max-width: 100%; } }
     .serif { font-family: 'Cormorant Garamond', serif; }
 
-    /* Splash Screen */
     #s01 {
       position: absolute; inset: 0; z-index: 200;
       background: linear-gradient(155deg, #B23A48 0%, #6E1A25 60%, #4A1018 100%);
@@ -38,7 +37,7 @@
       color: #FFF8EB; text-align: center; padding: 24px;
     }
     #s01:not(.active) { display: none; }
-    .splash-logo { font-size: 46px; font-weight: 700; letter-spacing: 0.4px; animation: splashPop 0.9s ease; }
+    .splash-logo { font-size: 46px; font-weight: 700; animation: splashPop 0.8s ease; }
     .splash-logo .gold { color: #F2CE63; }
     @keyframes splashPop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
 
@@ -71,12 +70,8 @@
     .pill-crimson { background: #FBE9EC; color: var(--crimson); }
 
     label { display: block; font-size: 12px; font-weight: 600; color: #4A3E40; margin: 10px 0 6px; }
-    input, select, textarea { width: 100%; padding: 12px 14px; border: 1px solid #E5DBD0; border-radius: 12px; font-family: inherit; font-size: 14px; background: #FAF8F5; color: var(--ink); outline: none; }
+    input, select { width: 100%; padding: 12px 14px; border: 1px solid #E5DBD0; border-radius: 12px; font-family: inherit; font-size: 14px; background: #FAF8F5; color: var(--ink); outline: none; }
     input:focus, select:focus { border-color: var(--crimson); background: #FFF; }
-    .phone-input-wrap { display: flex; align-items: center; border: 1px solid #E5DBD0; border-radius: 12px; background: #FAF8F5; padding: 0 12px; }
-    .phone-input-wrap span { font-size: 13.5px; font-weight: 600; color: var(--muted); padding-right: 10px; border-right: 1px solid #E5DBD0; }
-    .phone-input-wrap input { border: none; background: transparent; padding-left: 10px; }
-
     .btn { width: 100%; padding: 13px 16px; border: none; border-radius: 99px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn:active, .tap:active { transform: scale(0.97); }
     .btn-primary { background: var(--crimson); color: #FFF; box-shadow: 0 6px 16px rgba(178,58,72,0.25); }
@@ -96,17 +91,8 @@
     .theme-mehandi { background: linear-gradient(160deg, #164A38 0%, #0D2E22 100%); color: #F4EFE6; }
     .theme-ivory { background: linear-gradient(160deg, #FFFDF9 0%, #F5ECE0 100%); color: #3D2329; }
 
-    /* BookMyShow Style Home */
     .bms-header { display: flex; justify-content: space-between; align-items: center; padding: 2px 0 12px; border-bottom: 1px solid #EFE6DB; margin-bottom: 12px; }
     .bms-loc { font-size: 11.5px; color: var(--crimson); font-weight: 700; cursor: pointer; margin-top: 2px; }
-    .bms-cats { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
-    .bms-cats::-webkit-scrollbar { display: none; }
-    .bms-cat-item { display: flex; flex-direction: column; align-items: center; min-width: 62px; cursor: pointer; gap: 5px; }
-    .bms-cat-ico { width: 46px; height: 46px; border-radius: 15px; background: #FFF; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 19px; box-shadow: 0 3px 10px rgba(42,32,34,0.06); }
-    .bms-cat-item span { font-size: 10px; font-weight: 700; color: var(--ink); text-align: center; }
-    .bms-banners { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: none; }
-    .bms-banners::-webkit-scrollbar { display: none; }
-    .bms-banner { min-width: 88%; scroll-snap-align: start; border-radius: 18px; padding: 18px 16px; color: #FFF; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
     .bms-sec-title { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 10px; }
     .bms-sec-title h3 { font-size: 16px; color: var(--ink); }
     .bms-sec-title a { font-size: 12px; color: var(--crimson); font-weight: 700; cursor: pointer; }
@@ -118,7 +104,6 @@
     .bms-poster-body strong { font-size: 13px; display: block; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bms-poster-body p { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 
-    /* Modals */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(20,12,14,0.58); z-index: 300; display: none; align-items: center; justify-content: center; padding: 18px; }
     .modal-backdrop.open { display: flex; }
     .modal-box { width: 100%; max-width: 370px; background: #FFF; border-radius: 24px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); max-height: 82dvh; overflow-y: auto; }
@@ -139,50 +124,60 @@
 </head>
 <body>
   <div class="phone-frame">
-    <!-- Top Strip (hidden on Splash, Login, Home) -->
     <div id="topStrip" class="status-strip" style="display:none;">
       <button class="pill pill-crimson tap" style="border:none; cursor:pointer;" onclick="goBack()">← Back</button>
       <span class="mini-brand"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></span>
       <span style="width:46px;"></span>
     </div>
-
     <div id="toastBox" class="toast"></div>
 
-    <!-- SCREEN S01: SPLASH SCREEN -->
+    <!-- S01: SPLASH -->
     <div id="s01" class="screen active">
       <div class="splash-logo serif">Shubh<span class="gold">आरंभ</span></div>
       <p style="font-size:13px; opacity:0.88; margin-top:8px;">Wedding, Guests, Shagun &amp; E-Invites</p>
     </div>
 
-    <!-- SCREEN S02: LOGIN / OTP WITH SKIP -->
+    <!-- S00: ALL-INDIA LANGUAGE SELECTION -->
+    <div id="s00" class="screen">
+      <div style="text-align:center; padding: 12px 6px 12px;">
+        <div class="brand-logo" style="font-size:28px;"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></div>
+        <h2 style="font-size:19px; margin-top:8px;">Choose Your Language</h2>
+        <p class="sub" style="margin-bottom:8px;">अपनी भाषा चुनें • તમારી ભાષા પસંદ કરો</p>
+      </div>
+      <div id="langGrid" class="grid-2" style="gap:10px;"></div>
+      <button class="btn btn-primary tap" style="margin-top:16px;" onclick="continueFromLanguage()">Continue →</button>
+    </div>
+
+    <!-- S02: FRONT LOGIN (GOOGLE / APPLE / OTP + SKIP) -->
     <div id="s02" class="screen">
-      <div class="row" style="margin-bottom:8px;">
-        <span></span>
+      <div class="row" style="margin-bottom:6px;">
+        <button class="pill pill-gold tap" style="border:none; cursor:pointer;" onclick="go('s00')">🌐 Language</button>
         <button class="pill pill-gold tap" style="border:none; cursor:pointer; font-weight:700; padding:7px 14px;" onclick="skipToDashboard()">Skip →</button>
       </div>
-      <div style="text-align:center; padding:6px 6px 16px;">
+      <div style="text-align:center; padding:6px 6px 14px;">
         <div class="brand-logo"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></div>
-        <h2 style="font-size:19px; margin-top:8px;">Sign in to your Wedding</h2>
-        <p style="font-size:12px; color:var(--muted); margin-top:3px;">Mobile ya Email se login karein, ya Skip dabakar direct dekhein</p>
+        <h2 style="font-size:19px; margin-top:8px;">Sign in to continue</h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:2px;">Save &amp; sync your wedding across devices</p>
       </div>
-
       <div class="card">
-        <label style="margin-top:0;">Your Name</label>
+        <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:14px;">
+          <button class="btn btn-outline tap" style="font-size:13.5px; padding:11px; border-color:#E5DBD0; color:var(--ink);" onclick="connectGoogleAccount(true)">🌐 Continue with Google</button>
+          <button class="btn tap" style="font-size:13.5px; padding:11px; background:#1F1B1C; color:#FFF;" onclick="connectAppleAccount(true)"> Continue with Apple</button>
+        </div>
+        <div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0;">— OR CONTINUE WITH MOBILE / EMAIL —</div>
+        <label style="margin-top:4px;">Your Name</label>
         <input id="loginName" type="text" placeholder="e.g. Pratiksha Geraiya" />
         <label>Mobile Number ya Email ID</label>
         <input id="loginContact" type="text" placeholder="9825012345 or name@gmail.com" />
-
         <div id="otpSection" style="display:none; margin-top:8px;">
           <label>Enter 4-Digit OTP</label>
           <input id="otpInput" type="tel" maxlength="4" placeholder="1234" style="letter-spacing:8px; text-align:center; font-size:18px; font-weight:700;" />
           <p id="otpHint" style="font-size:11px; color:var(--sage); margin-top:4px;"></p>
         </div>
-
-        <button id="sendOtpBtn" class="btn btn-primary tap" style="margin-top:16px;" onclick="requestDemoOtp()">Send OTP →</button>
-        <button id="verifyOtpBtn" class="btn btn-sage tap" style="margin-top:12px; display:none;" onclick="verifyOtpAndEnter()">Verify &amp; Continue →</button>
-
-        <div style="text-align:center; margin-top:14px;">
-          <a style="font-size:12px; color:var(--crimson); font-weight:700; cursor:pointer;" onclick="toggleJoinCodeBox()">Have a Family Invite Code? Join Family ▾</a>
+        <button id="sendOtpBtn" class="btn btn-primary tap" style="margin-top:14px;" onclick="requestDemoOtp()">Send OTP →</button>
+        <button id="verifyOtpBtn" class="btn btn-sage tap" style="margin-top:10px; display:none;" onclick="verifyOtpAndEnter()">Verify &amp; Continue →</button>
+        <div style="text-align:center; margin-top:12px;">
+          <a style="font-size:12px; color:var(--crimson); font-weight:700; cursor:pointer;" onclick="toggleJoinCodeBox()">Have a Family Code? Join Family ▾</a>
         </div>
         <div id="joinCodeBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
           <input id="joinFamilyCodeInput" type="text" placeholder="e.g. SHUBH-4821" style="text-transform:uppercase; font-weight:700;" />
@@ -191,75 +186,48 @@
       </div>
     </div>
 
-    <!-- SCREEN S06: BOOKMYSHOW STYLE DASHBOARD (No Duplicate Icons) -->
+    <!-- S06: CLEAN HOME DASHBOARD -->
     <div id="s06" class="screen">
       <div class="bms-header">
         <div>
           <p id="welcomeUserText" style="font-size:11px; color:var(--muted); font-weight:600;">Namaste</p>
           <div class="brand-logo" style="font-size:24px;"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></div>
-          <div class="bms-loc" onclick="go('s18')">Code: <span id="heroCodeBadge">AUTO</span> ▾</div>
+          <div class="bms-loc" onclick="go('s20')">Code: <span id="heroCodeBadge">AUTO</span> ▾</div>
         </div>
         <div style="display:flex; gap:8px;">
           <button class="del-btn tap" style="background:#FFF; color:var(--ink); border-color:var(--border); width:36px; height:36px;" onclick="openGlobalSearch()" title="Search All">🔍</button>
-          <button class="del-btn tap" style="background:#FFF; color:var(--crimson); border-color:var(--border); width:36px; height:36px;" onclick="go('s18')" title="Settings">⚙️</button>
+          <button class="del-btn tap" style="background:#FFF; color:var(--crimson); border-color:var(--border); width:36px; height:36px;" onclick="go('s18')" title="Profile & Admin">⚙️</button>
         </div>
       </div>
 
-      <!-- Quick Actions (Not Duplicate Bottom Tabs) -->
-      <div class="bms-cats">
-        <div class="bms-cat-item tap" onclick="openAddGuestScreen()"><div class="bms-cat-ico">➕</div><span>+ Guest</span></div>
-        <div class="bms-cat-item tap" onclick="openRecordShagunScreen()"><div class="bms-cat-ico">💰</div><span>+ Shagun</span></div>
-        <div class="bms-cat-item tap" onclick="go('s11')"><div class="bms-cat-ico">💌</div><span>Send Invite</span></div>
-        <div class="bms-cat-item tap" onclick="exportFullReportPDF()"><div class="bms-cat-ico">📄</div><span>PDF Backup</span></div>
-        <div class="bms-cat-item tap" onclick="go('s18')"><div class="bms-cat-ico">👨‍👩‍👧</div><span>Co-Hosts</span></div>
+      <div class="card hero-card tap" onclick="go('s19')" style="cursor:pointer; margin-top:4px;">
+        <div class="row" style="margin-bottom:4px;">
+          <span class="pill" style="background:rgba(255,255,255,0.2); color:#FFF;">WEDDING</span>
+          <span style="font-size:11.5px; opacity:0.9;">Edit ›</span>
+        </div>
+        <h2 id="heroCoupleTitle" class="serif" style="color:#FFF; font-size:28px; margin:2px 0;">Bride &amp; Groom</h2>
+        <p id="heroDateVenue" style="font-size:12.5px; opacity:0.92;">16 Feb 2027 • Rajkot</p>
       </div>
 
-      <!-- Swipeable Hero Banners -->
-      <div class="bms-banners">
-        <div class="bms-banner" style="background:linear-gradient(135deg,#B23A48 0%,#6E1A25 100%);" onclick="go('s19')">
-          <span class="pill" style="background:rgba(255,255,255,0.2); color:#FFF; margin-bottom:6px;">WEDDING</span>
-          <h2 id="heroCoupleTitle" class="serif" style="color:#FFF; font-size:26px; margin:2px 0;">Bride &amp; Groom</h2>
-          <p id="heroDateVenue" style="font-size:12px; opacity:0.9;">16 Feb 2027 • Rajkot</p>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card tap" onclick="go('s07')" style="cursor:pointer; padding:14px; margin-bottom:0;">
+          <p id="lblConfGuests" style="font-size:10.5px; color:var(--muted); font-weight:700;">CONFIRMED GUESTS</p>
+          <h3 id="dashGuestCount" style="font-size:22px; color:var(--crimson); margin-top:4px;">0 / 0</h3>
         </div>
-        <div class="bms-banner" style="background:linear-gradient(135deg,#1E6F50 0%,#0E3D2B 100%);" onclick="go('s11')">
-          <span class="pill" style="background:rgba(255,255,255,0.2); color:#FFF; margin-bottom:6px;">E-INVITE STUDIO</span>
-          <h2 class="serif" style="color:#FFF; font-size:24px; margin:2px 0;">Photo, Video &amp; PDF</h2>
-          <p style="font-size:12px; opacity:0.9;">Gallery se card upload ya create karein →</p>
-        </div>
-        <div class="bms-banner" style="background:linear-gradient(135deg,#C59B27 0%,#8A6514 100%);" onclick="go('s10')">
-          <span class="pill" style="background:rgba(255,255,255,0.22); color:#FFF; margin-bottom:6px;">ESTIMATED BUDGET</span>
-          <h2 id="budgetDisplayTotal" style="color:#FFF; font-size:24px; margin:2px 0;">₹18,50,000</h2>
-          <p style="font-size:12px; opacity:0.95;">Tap for Shagun / Chandlo Ledger →</p>
+        <div class="card tap" onclick="go('s10')" style="cursor:pointer; padding:14px; margin-bottom:0;">
+          <p id="lblShagunRec" style="font-size:10.5px; color:var(--muted); font-weight:700;">SHAGUN RECEIVED</p>
+          <h3 id="dashShagunTotal" style="font-size:22px; color:var(--sage); margin-top:4px;">₹0</h3>
         </div>
       </div>
 
-      <!-- Stats -->
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div class="card tap" onclick="go('s07')" style="cursor:pointer; padding:12px 14px; margin-bottom:0;">
-          <p style="font-size:10.5px; color:var(--muted); font-weight:700;">CONFIRMED GUESTS</p>
-          <h3 id="dashGuestCount" style="font-size:20px; color:var(--crimson); margin:2px 0;">0 / 0</h3>
-        </div>
-        <div class="card tap" onclick="go('s10')" style="cursor:pointer; padding:12px 14px; margin-bottom:0;">
-          <p style="font-size:10.5px; color:var(--muted); font-weight:700;">SHAGUN RECEIVED</p>
-          <h3 id="dashShagunTotal" style="font-size:20px; color:var(--sage); margin:2px 0;">₹0</h3>
-        </div>
+      <div class="bms-sec-title">
+        <h3 id="lblUpcomingEvents">Upcoming Events</h3>
+        <a onclick="go('s12')">See All ›</a>
       </div>
-
-      <div class="bms-sec-title"><h3>Upcoming Events</h3><a onclick="go('s12')">See All ›</a></div>
       <div id="dashPosterRow" class="bms-posters"></div>
-
-      <div class="card tap" onclick="go('s12')" style="margin-top:6px; cursor:pointer;">
-        <div class="row">
-          <div>
-            <strong style="font-size:13.5px; color:var(--ink);">Wedding Checklist Progress</strong>
-            <p id="dashEventsSummary" style="font-size:11.5px; color:var(--muted); margin-top:2px;">Tap to manage event tasks</p>
-          </div>
-          <span id="eventCountBadge" class="pill pill-crimson">0 Events</span>
-        </div>
-      </div>
     </div>
 
-    <!-- SCREEN S19: EDIT WEDDING DETAILS -->
+    <!-- S19: EDIT WEDDING DETAILS -->
     <div id="s19" class="screen">
       <h2>Wedding Details</h2><p class="sub">Apni shaadi ki details update karein</p>
       <div class="card">
@@ -272,10 +240,10 @@
       </div>
     </div>
 
-    <!-- SCREEN S07: GUEST LIST -->
+    <!-- S07: GUEST DIRECTORY -->
     <div id="s07" class="screen">
       <div class="row" style="margin-bottom:10px;">
-        <div><h2>Guest Directory</h2><p class="sub" style="margin-bottom:0;">Same function duplicate merge</p></div>
+        <div><h2 id="lblGuestDir">Guest Directory</h2><p class="sub" style="margin-bottom:0;">Same function duplicate merge</p></div>
         <button class="btn btn-primary tap" style="width:auto; padding:9px 14px; font-size:12.5px;" onclick="openAddGuestScreen()">+ Add Guest</button>
       </div>
       <div class="grid-3" style="margin-bottom:12px;">
@@ -287,7 +255,7 @@
       <div id="guestListContainer"></div>
     </div>
 
-    <!-- SCREEN S08: ADD GUEST -->
+    <!-- S08: ADD GUEST -->
     <div id="s08" class="screen">
       <h2>Add New Guest</h2><p class="sub">Guest details save karein</p>
       <div class="card">
@@ -305,10 +273,10 @@
       </div>
     </div>
 
-    <!-- SCREEN S10: SHAGUN LEDGER -->
+    <!-- S10: SHAGUN LEDGER -->
     <div id="s10" class="screen">
       <div class="row" style="margin-bottom:10px;">
-        <div><h2>Shagun / Chandlo</h2><p class="sub" style="margin-bottom:0;">Same function merge option</p></div>
+        <div><h2 id="lblShagunTitle">Shagun / Chandlo</h2><p class="sub" style="margin-bottom:0;">Same function merge option</p></div>
         <button class="btn btn-primary tap" style="width:auto; padding:9px 14px; font-size:12.5px;" onclick="openRecordShagunScreen()">+ Record</button>
       </div>
       <div class="card hero-card">
@@ -319,7 +287,7 @@
       <div id="shagunListContainer"></div>
     </div>
 
-    <!-- SCREEN S15: RECORD SHAGUN -->
+    <!-- S15: RECORD SHAGUN -->
     <div id="s15" class="screen">
       <h2>Record Shagun / Chandlo</h2><p class="sub">Amount aur note save karein</p>
       <div class="card">
@@ -339,7 +307,7 @@
       </div>
     </div>
 
-    <!-- SCREEN S11: E-INVITE STUDIO (PHOTO + VIDEO + PDF) -->
+    <!-- S11: E-INVITE STUDIO (PHOTO + VIDEO + PDF) -->
     <div id="s11" class="screen">
       <div class="row" style="margin-bottom:8px;">
         <div><h2>E-Invite Studio</h2><p class="sub" style="margin-bottom:0;">Photo, Video ya PDF upload karein</p></div>
@@ -347,7 +315,7 @@
       </div>
       <div class="card" style="background:var(--gold-soft); border-color:#EAD7A8;">
         <div class="row">
-          <div><strong style="font-size:13.5px; color:var(--crimson);">📁 Gallery Invite (Photo / Video / PDF)</strong><p style="font-size:11px; color:#5C4928;">Apna card image, video ya PDF upload karein</p></div>
+          <div><strong style="font-size:13.5px; color:var(--crimson);">📁 Gallery Invite (Photo / Video / PDF)</strong><p style="font-size:11px; color:#5C4928;">Card image, video ya PDF upload karein</p></div>
           <label for="galleryInviteInput" class="btn btn-primary tap" style="width:auto; padding:9px 14px; font-size:12px; margin:0; cursor:pointer;">+ Upload</label>
           <input id="galleryInviteInput" type="file" accept="image/*,video/*,application/pdf" style="display:none;" onchange="handleGalleryInviteUpload(event)" />
         </div>
@@ -405,16 +373,16 @@
       <div id="inviteChecklistContainer"></div>
     </div>
 
-    <!-- SCREEN S12: EVENTS -->
+    <!-- S12: EVENTS -->
     <div id="s12" class="screen">
       <div class="row" style="margin-bottom:10px;">
-        <div><h2>Events &amp; Functions</h2><p class="sub" style="margin-bottom:0;">Tap event for checklist</p></div>
+        <div><h2 id="lblEventsTitle">Events &amp; Functions</h2><p class="sub" style="margin-bottom:0;">Tap event for checklist</p></div>
         <button class="btn btn-primary tap" style="width:auto; padding:9px 14px; font-size:12.5px;" onclick="go('s13')">+ Add Event</button>
       </div>
       <div id="eventsListContainer"></div>
     </div>
 
-    <!-- SCREEN S13: ADD EVENT -->
+    <!-- S13: ADD EVENT -->
     <div id="s13" class="screen">
       <h2>Add Event</h2><p class="sub">Ceremony details add karein</p>
       <div class="card">
@@ -429,87 +397,127 @@
       </div>
     </div>
 
-    <!-- SCREEN S14: CHECKLIST -->
+    <!-- S14: CHECKLIST -->
     <div id="s14" class="screen">
       <h2 id="chkEventTitle">Checklist</h2><p id="chkEventMeta" class="sub">Day • Venue</p>
       <div class="card"><div class="row"><input id="newChecklistText" type="text" placeholder="Add task..." /><button class="btn btn-primary tap" style="width:auto; padding:11px 16px;" onclick="addChecklistItem()">Add</button></div></div>
       <div id="checklistItemsContainer"></div>
     </div>
 
-    <!-- SCREEN S18: SETTINGS & ADMIN PROFILE -->
+    <!-- S18: ADMIN / PROFILE HUB (CLEAN MENU LIST) -->
     <div id="s18" class="screen">
-      <h2>Settings &amp; Admin</h2><p class="sub">Auto-generated Family Code, Backup &amp; Account</p>
+      <h2>Profile &amp; Admin</h2><p class="sub">Manage account, wedding &amp; settings</p>
+      <div class="card" style="background:linear-gradient(135deg,#B23A48 0%,#7A202B 100%); color:#FFF; border:none;">
+        <div class="row">
+          <div style="display:flex; gap:12px; align-items:center; flex:1; min-width:0;">
+            <div style="width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">👤</div>
+            <div style="overflow:hidden;">
+              <strong id="adminUserName" style="font-size:15.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Guest Host</strong>
+              <p id="adminUserSub" style="font-size:11px; opacity:0.88;">Guest Mode</p>
+            </div>
+          </div>
+          <button id="adminLoginBtn" class="pill tap" style="background:#FFF; color:var(--crimson); border:none; cursor:pointer; font-weight:700; padding:7px 12px;" onclick="go('s02')">Sign In ›</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:6px 14px;">
+        <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="go('s19')">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:19px;">💍</span><div><strong style="font-size:14px; display:block;">Wedding Details</strong><span id="menuWeddingSub" style="font-size:11px; color:var(--muted);">Bride &amp; Groom</span></div></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
+        <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="go('s20')">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:19px;">👨‍👩‍👧‍👦</span><div><strong style="font-size:14px; display:block;">Family Co-Hosts</strong><span id="menuFamilySub" style="font-size:11px; color:var(--muted);">0 / 6 logins</span></div></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
+        <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="go('s21')">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:19px;">📤</span><div><strong style="font-size:14px; display:block;">Backup &amp; Export</strong><span style="font-size:11px; color:var(--muted);">PDF report &amp; Excel CSV</span></div></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
+        <div class="row tap" style="padding:13px 2px; cursor:pointer;" onclick="go('s22')">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:19px;">⚙️</span><div><strong style="font-size:14px; display:block;">App Settings</strong><span style="font-size:11px; color:var(--muted);">Language, Account, Logout</span></div></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- S20: FAMILY CO-HOSTS -->
+    <div id="s20" class="screen">
+      <h2>Family Co-Hosts</h2><p class="sub">Share your auto-generated code with up to 6 members</p>
       <div class="card" style="background:var(--gold-soft); border-color:#EAD7A8;">
-        <div class="row" style="margin-bottom:8px;">
+        <div class="row">
           <div><p style="font-size:10.5px; color:#5C4928; font-weight:700;">YOUR FAMILY SYNC CODE</p><strong id="familyCodeCard" style="font-size:20px; color:var(--crimson);">AUTO</strong></div>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-outline tap" style="width:auto; padding:8px 12px; font-size:12px;" onclick="copyFamilyCode()">📋 Copy</button>
             <button class="btn btn-sage tap" style="width:auto; padding:8px 12px; font-size:12px;" onclick="shareFamilyCodeWhatsApp()">📲 Share</button>
           </div>
         </div>
-        <p id="settingsProfileSummary" style="font-size:12px; color:#5C4928; margin-bottom:10px;"></p>
-        <button class="btn btn-primary tap" style="padding:10px; font-size:13px;" onclick="go('s19')">✏️ Edit Wedding Details</button>
       </div>
-
       <div class="card">
-        <strong style="font-size:14px; color:var(--crimson); display:block; margin-bottom:8px;">📤 Backup &amp; Export</strong>
-        <div class="grid-2">
-          <button class="btn btn-primary tap" style="font-size:12px; padding:10px;" onclick="exportFullReportPDF()">📄 PDF Report</button>
-          <button class="btn btn-sage tap" style="font-size:12px; padding:10px;" onclick="exportExcelCSV()">📊 Excel (.CSV)</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:8px;"><strong style="font-size:14px; color:var(--crimson);">👨‍👩‍👧‍👦 Family Co-Hosts</strong><span id="dashFamilyCount" class="pill pill-sage">0 / 6</span></div>
+        <div class="row" style="margin-bottom:6px;"><strong style="font-size:14px; color:var(--crimson);">Add Co-Host</strong><span id="dashFamilyCount" class="pill pill-sage">0 / 6</span></div>
         <label>Name</label><input id="famName" type="text" placeholder="e.g. Papa / Sister" />
         <div class="grid-2">
           <div><label>Mobile</label><input id="famPhone" type="tel" placeholder="98250..." /></div>
           <div><label>Role</label><select id="famRole"><option value="Admin">Admin</option><option value="Shagun Desk">Shagun Desk</option><option value="Guest Coordinator">Guest Coordinator</option></select></div>
         </div>
         <label>Relation</label><input id="famRelation" type="text" placeholder="e.g. Father, Sister" />
-        <button class="btn btn-primary tap" style="margin-top:12px;" onclick="addFamilyMemberToDB()">+ Add Co-Host &amp; Send WhatsApp</button>
+        <button class="btn btn-primary tap" style="margin-top:12px;" onclick="addFamilyMemberToDB()">+ Add &amp; Send WhatsApp</button>
       </div>
       <div id="familyMembersList"></div>
+    </div>
 
+    <!-- S21: BACKUP & EXPORT -->
+    <div id="s21" class="screen">
+      <h2>Backup &amp; Export</h2><p class="sub">Apni saari lists aur shagun ledger download karein</p>
       <div class="card">
-        <strong style="font-size:14px; color:var(--crimson); display:block; margin-bottom:4px;">🔗 Connect Account (Optional)</strong>
+        <button class="btn btn-primary tap" style="margin-bottom:10px;" onclick="exportFullReportPDF()">📄 Download PDF Report</button>
+        <button class="btn btn-sage tap" onclick="exportExcelCSV()">📊 Download Excel (.CSV)</button>
+      </div>
+    </div>
+
+    <!-- S22: APP SETTINGS -->
+    <div id="s22" class="screen">
+      <h2>App Settings</h2><p class="sub">Language, connected account &amp; session</p>
+      <div class="card" style="padding:6px 14px;">
+        <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="go('s00')">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">🌐</span><strong style="font-size:14px;">Change Language</strong></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
+        <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="switchFamilyCode()">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">🔄</span><strong style="font-size:14px;">Join Another Family Code</strong></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
+        <div class="row tap" style="padding:13px 2px; cursor:pointer;" onclick="go('s02')">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">🔐</span><strong style="font-size:14px;">Sign In / Switch Account</strong></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
+      </div>
+      <div class="card">
+        <strong style="font-size:13.5px; display:block; margin-bottom:4px;">Connected Account</strong>
         <p id="linkedAccountStatus" style="font-size:12px; font-weight:600; color:var(--sage); margin-bottom:10px;">Status: Family Code only</p>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button class="btn btn-outline tap" style="font-size:13px; padding:10px; border-color:#E5DBD0; color:var(--ink);" onclick="connectGoogleAccount()">🌐 Connect Google</button>
-          <button class="btn btn-outline tap" style="font-size:13px; padding:10px; border-color:#E5DBD0; color:var(--ink);" onclick="connectEmailAccount()">✉️ Connect Email</button>
-          <button class="btn tap" style="font-size:13px; padding:10px; background:#1F1B1C; color:#FFF;" onclick="connectAppleAccount()"> Connect Apple / iPhone</button>
-          <button id="disconnectAcctBtn" class="btn tap" style="display:none; font-size:12px; padding:9px; background:#FFF1F2; color:#BE123C; border:1px solid #FECDD3;" onclick="disconnectAccount()">Disconnect Account</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="grid-2">
-          <button class="btn btn-outline tap" style="font-size:12.5px; padding:10px;" onclick="switchFamilyCode()">🔄 Join Code</button>
-          <button class="btn tap" style="font-size:12.5px; padding:10px; background:#FFF1F2; color:#BE123C; border:1px solid #FECDD3;" onclick="logoutAccount()">🚪 Logout</button>
-        </div>
+        <button id="disconnectAcctBtn" class="btn tap" style="display:none; font-size:12px; padding:9px; background:#FFF1F2; color:#BE123C; border:1px solid #FECDD3; margin-bottom:8px;" onclick="disconnectAccount()">Disconnect Account</button>
+        <button class="btn tap" style="font-size:13px; padding:10px; background:#FFF1F2; color:#BE123C; border:1px solid #FECDD3;" onclick="logoutAccount()">🚪 Logout</button>
       </div>
     </div>
 
-    <!-- BOTTOM NAV (Clean 4 Tabs + Center E-Invite) -->
+    <!-- BOTTOM NAV -->
     <div id="globalNav" class="nav" style="display:none;">
-      <div class="nav-item active tap" data-nav="home" onclick="go('s06')"><span class="nav-ico">🏠</span><span>Home</span></div>
-      <div class="nav-item tap" data-nav="guests" onclick="go('s07')"><span class="nav-ico">👥</span><span>Guests</span></div>
+      <div class="nav-item active tap" data-nav="home" onclick="go('s06')"><span class="nav-ico">🏠</span><span id="navHomeTxt">Home</span></div>
+      <div class="nav-item tap" data-nav="guests" onclick="go('s07')"><span class="nav-ico">👥</span><span id="navGuestsTxt">Guests</span></div>
       <div class="nav-pop tap" onclick="go('s11')" title="E-Invite">💌</div>
-      <div class="nav-item tap" data-nav="events" onclick="go('s12')"><span class="nav-ico">🪔</span><span>Events</span></div>
-      <div class="nav-item tap" data-nav="ledger" onclick="go('s10')"><span class="nav-ico">🎁</span><span>Shagun</span></div>
+      <div class="nav-item tap" data-nav="events" onclick="go('s12')"><span class="nav-ico">🪔</span><span id="navEventsTxt">Events</span></div>
+      <div class="nav-item tap" data-nav="ledger" onclick="go('s10')"><span class="nav-ico">🎁</span><span id="navShagunTxt">Shagun</span></div>
     </div>
 
-    <!-- WELCOME POPUP (BookMyShow Style) -->
+    <!-- MODALS -->
     <div id="welcomeModal" class="modal-backdrop">
       <div class="modal-box" style="text-align:center;">
-        <div style="font-size:40px; margin-bottom:6px;">🪔</div>
+        <div style="font-size:38px; margin-bottom:6px;">🪔</div>
         <h3 class="serif" style="font-size:26px; color:var(--crimson);">Welcome to Shubhआरंभ</h3>
-        <p style="font-size:12.5px; color:var(--muted); margin:6px 0 14px;">Aapka personal Wedding Sync Code ready hai:<br /><strong id="popupCodeText" style="color:var(--crimson); font-size:15px;">SHUBH-XXXX</strong></p>
+        <p style="font-size:12.5px; color:var(--muted); margin:6px 0 14px;">Aapka personal Family Sync Code:<br /><strong id="popupCodeText" style="color:var(--crimson); font-size:15px;">SHUBH-XXXX</strong></p>
         <button class="btn btn-primary tap" onclick="closeModal('welcomeModal')">Start Planning →</button>
       </div>
     </div>
 
-    <!-- GLOBAL SEARCH MODAL -->
     <div id="searchModal" class="modal-backdrop">
       <div class="modal-box">
         <div class="row" style="margin-bottom:10px;"><h3>Search Everything</h3><button class="del-btn tap" onclick="closeModal('searchModal')">✕</button></div>
@@ -518,7 +526,6 @@
       </div>
     </div>
 
-    <!-- EDIT CO-HOST MODAL (No prompt popup) -->
     <div id="editFamModal" class="modal-backdrop">
       <div class="modal-box">
         <div class="row" style="margin-bottom:8px;"><h3>Edit Co-Host</h3><button class="del-btn tap" onclick="closeModal('editFamModal')">✕</button></div>
@@ -535,7 +542,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-    import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
     const app = initializeApp({
       apiKey: "AIzaSyCAdjHAnAAwD9uhxzuNvp_vRHGMvqq0UxI",
@@ -547,25 +554,39 @@
     });
     const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
     const auth = getAuth(app);
-    const STORAGE_KEY = 'shubharambh_v10';
+    const STORAGE_KEY = 'shubharambh_v11';
 
-    function generateFamilyCode() {
-      return 'SHUBH-' + Math.floor(1000 + Math.random() * 9000);
-    }
+    const INDIAN_LANGUAGES = [
+      { code: 'en', name: 'English', native: 'English' },
+      { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
+      { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી' },
+      { code: 'mr', name: 'Marathi', native: 'मराठी' },
+      { code: 'ta', name: 'Tamil', native: 'தமிழ்' },
+      { code: 'te', name: 'Telugu', native: 'తెలుగు' },
+      { code: 'bn', name: 'Bengali', native: 'বাংলা' },
+      { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ' },
+      { code: 'ml', name: 'Malayalam', native: 'മലയാളം' },
+      { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
+      { code: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ' },
+      { code: 'as', name: 'Assamese', native: 'অসমীয়া' },
+      { code: 'ur', name: 'Urdu', native: 'اردو' }
+    ];
 
-    function formatDisplayDate(iso) {
-      if (!iso) return '16 Feb 2027';
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
+    const UI_STRINGS = {
+      en: { home: 'Home', guests: 'Guests', events: 'Events', shagun: 'Shagun', confG: 'CONFIRMED GUESTS', shRec: 'SHAGUN RECEIVED', upEv: 'Upcoming Events', gDir: 'Guest Directory', evTitle: 'Events & Functions', shTitle: 'Shagun / Chandlo' },
+      hi: { home: 'होम', guests: 'मेहमान', events: 'कार्यक्रम', shagun: 'शगुन', confG: 'कन्फर्म मेहमान', shRec: 'मिला शगुन', upEv: 'आने वाले कार्यक्रम', gDir: 'मेहमान सूची', evTitle: 'कार्यक्रम और रस्में', shTitle: 'शगुन / नेग' },
+      gu: { home: 'હોમ', guests: 'મહેમાન', events: 'પ્રસંગ', shagun: 'ચાંદલો', confG: 'કન્ફર્મ મહેમાન', shRec: 'મળેલ ચાંદલો', upEv: 'આવનારા પ્રસંગો', gDir: 'મહેમાન યાદી', evTitle: 'પ્રસંગો અને વિધિ', shTitle: 'ચાંદલો / શગુન' }
+    };
+
+    function generateFamilyCode() { return 'SHUBH-' + Math.floor(1000 + Math.random() * 9000); }
+    function formatDisplayDate(iso) { if (!iso) return '16 Feb 2027'; const d = new Date(iso); return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function normalizeText(v) { const s = String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); return ['shubh vivah (wedding)','wedding / mandap','wedding','mandap'].includes(s) ? 'wedding / mandap' : s; }
 
     let state = {
-      userName: '', userContact: '', familyCode: '', linkedAccount: '', seenWelcome: false,
+      userName: '', userContact: '', familyCode: '', linkedAccount: '', language: 'en', langSelected: false, seenWelcome: false,
       celebration: { bride_name: 'Bride', groom_name: 'Groom', wedding_date: '2027-02-16', city_venue: 'Rajkot', total_budget: 1850000 },
-      customInviteTypes: ['Wedding / Mandap', 'Reception', 'Mehandi', 'Haldi', 'Sangeet', 'Chandlo / Shagun', 'Mameru / Mosalu'],
-      guests: [], shagun: [], family: [], events: [],
-      activeEventId: null, activeCeremonyKey: 'mandap',
+      customInviteTypes: ['Wedding / Mandap', 'Reception', 'Mehandi', 'Haldi Utsav', 'Sangeet', 'Chandlo / Shagun', 'Mameru / Mosalu'],
+      guests: [], shagun: [], family: [], events: [], activeEventId: null, activeCeremonyKey: 'mandap',
       ceremonyCards: {
         mehandi: { label: '🌿 Mehandi', title: 'Mehandi Ki Raat', couple: 'Bride & Groom', date: '14 Feb 2027 • 4:00 PM', venue: 'Courtyard Lawn, Rajkot', note: 'Henna, folk songs & festive vibes', theme: 'theme-mehandi' },
         haldi: { label: '🌼 Haldi', title: 'Haldi Utsav', couple: 'Bride & Groom', date: '15 Feb 2027 • 10:00 AM', venue: 'Poolside Deck, Rajkot', note: 'Dress code: Shades of Yellow', theme: 'theme-marigold' },
@@ -580,86 +601,77 @@
 
     function saveLocalBackup() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function setTxt(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
-    function normalizeText(v) { const s = String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); return ['shubh vivah (wedding)','wedding / mandap','wedding','mandap'].includes(s) ? 'wedding / mandap' : s; }
     window.showToast = (m) => { const t = document.getElementById('toastBox'); if (!t) return; t.textContent = m; t.style.display = 'block'; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 3500); };
     window.closeModal = (id) => { const m = document.getElementById(id); if (m) m.classList.remove('open'); };
 
-    const navMap = { s06: 'home', s19: 'home', s18: 'home', s07: 'guests', s08: 'guests', s12: 'events', s13: 'events', s14: 'events', s10: 'ledger', s15: 'ledger' };
+    function applyLanguage() {
+      const t = UI_STRINGS[state.language] || UI_STRINGS.en;
+      setTxt('navHomeTxt', t.home); setTxt('navGuestsTxt', t.guests); setTxt('navEventsTxt', t.events); setTxt('navShagunTxt', t.shagun);
+      setTxt('lblConfGuests', t.confG); setTxt('lblShagunRec', t.shRec); setTxt('lblUpcomingEvents', t.upEv);
+      setTxt('lblGuestDir', t.gDir); setTxt('lblEventsTitle', t.evTitle); setTxt('lblShagunTitle', t.shTitle);
+    }
 
-    window.go = function(screenId, fromPop = false) {
+    window.renderLangGrid = () => {
+      const box = document.getElementById('langGrid'); if (!box) return;
+      box.innerHTML = INDIAN_LANGUAGES.map(l => `<div class="card tap" onclick="selectAppLanguage('${l.code}')" style="margin-bottom:0;padding:12px;text-align:center;cursor:pointer;border:2px solid ${state.language===l.code?'var(--crimson)':'var(--border)'};background:${state.language===l.code?'#FBE9EC':'#FFF'};"><strong style="font-size:15px;display:block;">${l.native}</strong><span style="font-size:11px;color:var(--muted);">${l.name}</span></div>`).join('');
+    };
+    window.selectAppLanguage = (code) => {
+      state.language = code; state.langSelected = true; saveLocalBackup(); renderLangGrid(); applyLanguage();
+      const f = INDIAN_LANGUAGES.find(x => x.code === code); showToast(`Language: ${f ? f.native : code}`);
+    };
+    window.continueFromLanguage = () => { state.langSelected = true; saveLocalBackup(); go(state.userName ? 's06' : 's02'); };
+
+    const navMap = { s06:'home', s19:'home', s18:'home', s20:'home', s21:'home', s22:'home', s07:'guests', s08:'guests', s12:'events', s13:'events', s14:'events', s10:'ledger', s15:'ledger' };
+
+    window.go = (screenId, fromPop = false) => {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      const target = document.getElementById(screenId);
-      if (target) target.classList.add('active');
+      document.getElementById(screenId)?.classList.add('active');
       currentScreen = screenId;
-
-      const hideNav = ['s01', 's02'].includes(screenId);
-      document.getElementById('globalNav').style.display = hideNav ? 'none' : 'flex';
-      document.getElementById('topStrip').style.display = ['s01', 's02', 's06'].includes(screenId) ? 'none' : 'flex';
-
-      const k = navMap[screenId];
-      document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.nav === k));
-
-      if (!fromPop && !['s01'].includes(screenId)) {
+      document.getElementById('globalNav').style.display = ['s00','s01','s02'].includes(screenId) ? 'none' : 'flex';
+      document.getElementById('topStrip').style.display = ['s00','s01','s02','s06'].includes(screenId) ? 'none' : 'flex';
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.nav === navMap[screenId]));
+      if (!fromPop && screenId !== 's01') {
         if (navHistory[navHistory.length - 1] !== screenId) navHistory.push(screenId);
         history.pushState({ screen: screenId }, '', '');
       }
+      if (screenId === 's00') renderLangGrid();
       if (screenId === 's11') renderInviteStudio();
+      if (screenId === 's19') prefillWeddingForm();
       updateUI();
-      const f = document.querySelector('.phone-frame'); if (f) f.scrollTop = 0;
+      document.querySelector('.phone-frame').scrollTop = 0;
     };
 
-    window.goBack = function() {
-      if (navHistory.length > 1) { navHistory.pop(); go(navHistory[navHistory.length - 1], true); }
-      else if (currentScreen !== 's06') go('s06', true);
-    };
+    window.goBack = () => { if (navHistory.length > 1) { navHistory.pop(); go(navHistory[navHistory.length - 1], true); } else if (currentScreen !== 's06') go('s06', true); };
+    window.addEventListener('popstate', (e) => { if (['s06','s02','s00'].includes(currentScreen)) return; go(e.state?.screen || 's06', true); });
 
-    window.addEventListener('popstate', (e) => {
-      if (currentScreen === 's06' || currentScreen === 's02') return;
-      if (e.state && e.state.screen) go(e.state.screen, true);
-      else go('s06', true);
-    });
-
-    // Splash auto-advance
     setTimeout(() => {
-      if (state.userName) { enterDashboard(false); }
-      else { go('s02', true); }
-    }, 1600);
+      applyLanguage();
+      if (state.userName) enterDashboard(false);
+      else if (!state.langSelected) go('s00', true);
+      else go('s02', true);
+    }, 1500);
 
     let generatedOtp = '';
-    window.requestDemoOtp = function() {
-      const contact = document.getElementById('loginContact').value.trim();
-      if (!contact) return showToast('Enter Mobile number or Email ID');
+    window.requestDemoOtp = () => {
+      if (!document.getElementById('loginContact').value.trim()) return showToast('Enter Mobile or Email');
       generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
       document.getElementById('otpSection').style.display = 'block';
       document.getElementById('verifyOtpBtn').style.display = 'inline-flex';
       document.getElementById('sendOtpBtn').textContent = 'Resend OTP';
-      setTxt('otpHint', `Testing OTP: ${generatedOtp}`);
-      showToast(`OTP sent: ${generatedOtp}`);
+      setTxt('otpHint', `Testing OTP: ${generatedOtp}`); showToast(`OTP: ${generatedOtp}`);
     };
-
-    window.verifyOtpAndEnter = function() {
-      const entered = document.getElementById('otpInput').value.trim();
-      if (entered !== generatedOtp) return showToast('Invalid OTP — please check');
-      state.userName = document.getElementById('loginName').value.trim() || 'Guest Host';
+    window.verifyOtpAndEnter = () => {
+      if (document.getElementById('otpInput').value.trim() !== generatedOtp) return showToast('Invalid OTP');
+      state.userName = document.getElementById('loginName').value.trim() || 'Host';
       state.userContact = document.getElementById('loginContact').value.trim();
       enterDashboard(true);
     };
-
-    window.skipToDashboard = function() {
-      state.userName = state.userName || 'Host';
-      enterDashboard(true);
-    };
-
-    window.toggleJoinCodeBox = function() {
-      const b = document.getElementById('joinCodeBox');
-      b.style.display = b.style.display === 'none' ? 'block' : 'none';
-    };
-
-    window.joinWithFamilyCode = function() {
+    window.skipToDashboard = () => { state.userName = state.userName || 'Guest Host'; enterDashboard(true); };
+    window.toggleJoinCodeBox = () => { const b = document.getElementById('joinCodeBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
+    window.joinWithFamilyCode = () => {
       const code = document.getElementById('joinFamilyCodeInput').value.trim().toUpperCase();
       if (!code) return showToast('Enter Family Code');
-      state.familyCode = code;
-      state.userName = document.getElementById('loginName').value.trim() || 'Co-Host';
+      state.familyCode = code; state.userName = document.getElementById('loginName').value.trim() || 'Co-Host';
       enterDashboard(false);
     };
 
@@ -674,15 +686,8 @@
           { id: 'ev_4', title: 'Reception', day_tag: 'Day 3', time: '7:30 PM', venue: 'Grand Ballroom', theme: 'Evening Formal', checklist: [] }
         ];
       }
-      saveLocalBackup();
-      navHistory = ['s06'];
-      go('s06');
-      subscribeRealtime();
-      if (showPopup && !state.seenWelcome) {
-        setTxt('popupCodeText', state.familyCode);
-        document.getElementById('welcomeModal').classList.add('open');
-        state.seenWelcome = true; saveLocalBackup();
-      }
+      saveLocalBackup(); navHistory = ['s06']; go('s06'); subscribeRealtime();
+      if (showPopup && !state.seenWelcome) { setTxt('popupCodeText', state.familyCode); document.getElementById('welcomeModal').classList.add('open'); state.seenWelcome = true; saveLocalBackup(); }
     }
 
     function subscribeRealtime() {
@@ -700,240 +705,205 @@
       } catch (e) {}
     }
 
-    window.openGlobalSearch = function() {
-      document.getElementById('globalSearchInp').value = '';
-      runGlobalSearch();
-      document.getElementById('searchModal').classList.add('open');
+    function prefillWeddingForm() {
+      const c = state.celebration || {};
+      document.getElementById('editBride').value = c.bride_name || '';
+      document.getElementById('editGroom').value = c.groom_name || '';
+      document.getElementById('editDate').value = c.wedding_date || '2027-02-16';
+      document.getElementById('editVenue').value = c.city_venue || '';
+      document.getElementById('editBudget').value = c.total_budget || 1850000;
+    }
+
+    window.saveCelebrationDetails = () => {
+      const u = { bride_name: document.getElementById('editBride').value.trim() || 'Bride', groom_name: document.getElementById('editGroom').value.trim() || 'Groom', wedding_date: document.getElementById('editDate').value || '2027-02-16', city_venue: document.getElementById('editVenue').value.trim() || 'Rajkot', total_budget: Number(document.getElementById('editBudget').value) || 1850000 };
+      state.celebration = { ...state.celebration, ...u };
+      Object.values(state.ceremonyCards).forEach(card => { card.couple = `${u.bride_name} & ${u.groom_name}`; });
+      saveLocalBackup(); updateDoc(doc(db, 'celebrations', state.familyCode), u).catch(() => {}); showToast('Saved!'); go('s06');
     };
-    window.runGlobalSearch = function() {
+
+    window.openGlobalSearch = () => { document.getElementById('globalSearchInp').value = ''; runGlobalSearch(); document.getElementById('searchModal').classList.add('open'); };
+    window.runGlobalSearch = () => {
       const q = (document.getElementById('globalSearchInp').value || '').toLowerCase();
-      const box = document.getElementById('globalSearchResults');
       const items = [];
-      state.guests.filter(g => (g.full_name || '').toLowerCase().includes(q)).forEach(g => items.push({ t: g.full_name, s: `Guest • ${g.function_name || ''}`, go: 's07' }));
-      state.shagun.filter(s => (s.guest_name || '').toLowerCase().includes(q)).forEach(s => items.push({ t: `${s.guest_name} (₹${s.amount})`, s: `Shagun • ${s.ceremony || ''}`, go: 's10' }));
-      state.events.filter(e => (e.title || '').toLowerCase().includes(q)).forEach(e => items.push({ t: e.title, s: `Event • ${e.day_tag || ''}`, go: 's12' }));
-      box.innerHTML = items.length ? items.slice(0, 12).map(i => `<div class="card tap" style="padding:10px 12px; margin-bottom:8px; cursor:pointer;" onclick="closeModal('searchModal'); go('${i.go}')"><strong style="font-size:13px;">${i.t}</strong><p style="font-size:11px; color:var(--muted);">${i.s}</p></div>`).join('') : `<p style="font-size:12px; color:var(--muted); text-align:center;">No matching records found.</p>`;
+      state.guests.filter(g => (g.full_name||'').toLowerCase().includes(q)).forEach(g => items.push({ t: g.full_name, s: `Guest • ${g.function_name||''}`, go: 's07' }));
+      state.shagun.filter(s => (s.guest_name||'').toLowerCase().includes(q)).forEach(s => items.push({ t: `${s.guest_name} (₹${s.amount})`, s: `Shagun • ${s.ceremony||''}`, go: 's10' }));
+      state.events.filter(e => (e.title||'').toLowerCase().includes(q)).forEach(e => items.push({ t: e.title, s: `Event • ${e.day_tag||''}`, go: 's12' }));
+      document.getElementById('globalSearchResults').innerHTML = items.length ? items.slice(0,12).map(i => `<div class="card tap" style="padding:10px 12px;margin-bottom:8px;cursor:pointer;" onclick="closeModal('searchModal');go('${i.go}')"><strong style="font-size:13px;">${i.t}</strong><p style="font-size:11px;color:var(--muted);">${i.s}</p></div>`).join('') : `<p style="font-size:12px;color:var(--muted);text-align:center;">No matching records.</p>`;
     };
 
     function updateUI() {
-      const c = state.celebration || {};
-      const couple = `${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}`;
-      const fmtDate = formatDisplayDate(c.wedding_date);
-      setTxt('welcomeUserText', `Namaste, ${(state.userName || 'Host').split(' ')[0]}`);
-      setTxt('heroCoupleTitle', couple); setTxt('heroDateVenue', `${fmtDate} • ${c.city_venue || 'Rajkot'}`);
-      setTxt('settingsProfileSummary', `${couple} • ${fmtDate} • ${c.city_venue || 'Rajkot'}`);
+      const c = state.celebration || {}, couple = `${c.bride_name||'Bride'} & ${c.groom_name||'Groom'}`, fmtDate = formatDisplayDate(c.wedding_date);
+      setTxt('welcomeUserText', `Namaste, ${(state.userName||'Host').split(' ')[0]}`);
+      setTxt('heroCoupleTitle', couple); setTxt('heroDateVenue', `${fmtDate} • ${c.city_venue||'Rajkot'}`);
       setTxt('heroCodeBadge', state.familyCode); setTxt('inviteCodeBadge', state.familyCode); setTxt('familyCodeCard', state.familyCode);
-      setTxt('budgetDisplayTotal', '₹' + Number(c.total_budget || 1850000).toLocaleString('en-IN'));
 
+      const isSignedIn = Boolean(state.linkedAccount || state.userContact);
+      setTxt('adminUserName', state.userName || 'Guest Host');
+      setTxt('adminUserSub', isSignedIn ? (state.linkedAccount || state.userContact) : `Guest Mode • ${state.familyCode}`);
+      document.getElementById('adminLoginBtn').textContent = isSignedIn ? 'Account ›' : 'Sign In ›';
+      setTxt('menuWeddingSub', `${couple} • ${fmtDate}`); setTxt('menuFamilySub', `${state.family.length} / 6 logins • ${state.familyCode}`);
       setTxt('linkedAccountStatus', state.linkedAccount ? `Status: Connected with ${state.linkedAccount}` : 'Status: Family Code only');
       document.getElementById('disconnectAcctBtn').style.display = state.linkedAccount ? 'inline-flex' : 'none';
 
-      const totalG = state.guests.reduce((s, g) => s + Number(g.member_count || 1), 0);
-      const confG = state.guests.filter(g => g.rsvp_status === 'Confirmed').reduce((s, g) => s + Number(g.member_count || 1), 0);
+      const totalG = state.guests.reduce((s, g) => s + Number(g.member_count||1), 0);
+      const confG = state.guests.filter(g => g.rsvp_status==='Confirmed').reduce((s, g) => s + Number(g.member_count||1), 0);
       setTxt('dashGuestCount', `${confG} / ${totalG}`); setTxt('gStatTotal', totalG); setTxt('gStatConf', confG); setTxt('gStatPend', Math.max(0, totalG - confG));
 
-      const totalS = state.shagun.reduce((s, x) => s + Number(x.amount || 0), 0);
-      const cashS = state.shagun.filter(x => x.shagun_type === 'Cash').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalS = state.shagun.reduce((s, x) => s + Number(x.amount||0), 0);
+      const cashS = state.shagun.filter(x => x.shagun_type==='Cash').reduce((s, x) => s + Number(x.amount||0), 0);
       setTxt('dashShagunTotal', '₹' + totalS.toLocaleString('en-IN')); setTxt('ledgerTotalAmt', '₹' + totalS.toLocaleString('en-IN'));
       setTxt('ledgerCashAmt', 'Cash: ₹' + cashS.toLocaleString('en-IN')); setTxt('ledgerUpiAmt', 'UPI/Gift: ₹' + (totalS - cashS).toLocaleString('en-IN'));
-      setTxt('dashFamilyCount', `${state.family.length} / 6`); setTxt('eventCountBadge', `${state.events.length} Events`);
-
-      const doneTasks = state.events.reduce((s, e) => s + (e.checklist || []).filter(t => t.done).length, 0);
-      const allTasks = state.events.reduce((s, e) => s + (e.checklist || []).length, 0);
-      setTxt('dashEventsSummary', `${doneTasks} / ${allTasks} tasks done`);
+      setTxt('dashFamilyCount', `${state.family.length} / 6`);
 
       const pColors = ['linear-gradient(135deg,#164A38,#0D2E22)','linear-gradient(135deg,#D99B1E,#A36A08)','linear-gradient(135deg,#B23A48,#6E1A25)','linear-gradient(135deg,#4A314D,#29182B)'];
       const pIcons = ['🌿','🌼','🪔','✨'];
       const pRow = document.getElementById('dashPosterRow');
-      if (pRow) pRow.innerHTML = state.events.map((e, i) => `<div class="bms-poster tap" onclick="openEventChecklist('${e.id}')"><div class="bms-poster-top" style="background:${pColors[i % 4]};">${pIcons[i % 4]}</div><div class="bms-poster-body"><strong>${e.title}</strong><p>${e.day_tag || ''} • ${e.time || ''}</p></div></div>`).join('');
+      if (pRow) pRow.innerHTML = state.events.map((e, i) => `<div class="bms-poster tap" onclick="openEventChecklist('${e.id}')"><div class="bms-poster-top" style="background:${pColors[i%4]};">${pIcons[i%4]}</div><div class="bms-poster-body"><strong>${e.title}</strong><p>${e.day_tag||''} • ${(e.checklist||[]).filter(t=>t.done).length}/${(e.checklist||[]).length}</p></div></div>`).join('');
 
       renderGuests(); renderShagun(); renderInviteChecklist(); renderFamily(); renderEvents(); renderChecklistScreen();
     }
 
     function populateDropdowns(selVal) {
-      const opts = Array.from(new Set([...(state.customInviteTypes || []), ...state.events.map(e => e.title)]));
-      ['newGuestFunction', 'shagunCeremony'].forEach(id => {
-        const el = document.getElementById(id); if (!el) return;
-        el.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
-        if (selVal && opts.includes(selVal)) el.value = selVal;
-      });
+      const opts = Array.from(new Set([...(state.customInviteTypes||[]), ...state.events.map(e => e.title)]));
+      ['newGuestFunction', 'shagunCeremony'].forEach(id => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join(''); if (selVal && opts.includes(selVal)) el.value = selVal; });
     }
-    window.addCustomCategoryPrompt = (id) => {
-      const name = prompt('Custom Ceremony Name:'); if (!name || !name.trim()) return;
-      state.customInviteTypes.push(name.trim()); saveLocalBackup(); populateDropdowns(name.trim());
-    };
+    window.addCustomCategoryPrompt = (id) => { const n = prompt('Custom Ceremony Name:'); if (!n?.trim()) return; state.customInviteTypes.push(n.trim()); saveLocalBackup(); populateDropdowns(n.trim()); };
     window.openAddGuestScreen = () => { populateDropdowns(); go('s08'); };
     window.openRecordShagunScreen = () => { populateDropdowns(); go('s15'); };
 
-    window.saveCelebrationDetails = () => {
-      const u = { bride_name: document.getElementById('editBride').value.trim() || 'Bride', groom_name: document.getElementById('editGroom').value.trim() || 'Groom', wedding_date: document.getElementById('editDate').value || '2027-02-16', city_venue: document.getElementById('editVenue').value.trim() || 'Rajkot', total_budget: Number(document.getElementById('editBudget').value) || 1850000 };
-      state.celebration = { ...state.celebration, ...u };
-      saveLocalBackup(); updateDoc(doc(db, 'celebrations', state.familyCode), u).catch(() => {}); showToast('Saved!'); go('s06');
-    };
-
     window.renderGuests = () => {
       const box = document.getElementById('guestListContainer'); if (!box) return;
-      const q = (document.getElementById('guestSearchInput')?.value || '').toLowerCase();
-      const list = state.guests.filter(g => (g.full_name || '').toLowerCase().includes(q) || (g.function_name || '').toLowerCase().includes(q));
-      box.innerHTML = list.length ? list.map(g => `<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar">${(g.full_name||'G').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.full_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${g.function_name || ''}</p><p style="font-size:11px;color:var(--muted);">${g.member_count || 1} Guests • ${g.family_side || ''}</p></div></div><div style="display:flex;gap:6px;"><span class="pill ${g.rsvp_status==='Confirmed'?'pill-sage':'pill-gold'} tap" style="cursor:pointer;" onclick="toggleGuestRsvp('${g.id}','${g.rsvp_status}')">${g.rsvp_status}</span><button class="del-btn tap" onclick="deleteGuestFromDB('${g.id}')">🗑️</button></div></div>`).join('') : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No guests yet.</div>`;
+      const q = (document.getElementById('guestSearchInput')?.value||'').toLowerCase();
+      const list = state.guests.filter(g => (g.full_name||'').toLowerCase().includes(q) || (g.function_name||'').toLowerCase().includes(q));
+      box.innerHTML = list.length ? list.map(g => `<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar">${(g.full_name||'G').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.full_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${g.function_name||''}</p><p style="font-size:11px;color:var(--muted);">${g.member_count||1} Guests • ${g.family_side||''}</p></div></div><div style="display:flex;gap:6px;"><span class="pill ${g.rsvp_status==='Confirmed'?'pill-sage':'pill-gold'} tap" style="cursor:pointer;" onclick="toggleGuestRsvp('${g.id}','${g.rsvp_status}')">${g.rsvp_status}</span><button class="del-btn tap" onclick="deleteGuestFromDB('${g.id}')">🗑️</button></div></div>`).join('') : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No guests yet.</div>`;
     };
     window.addGuestToDB = () => {
       const name = document.getElementById('newGuestName').value.trim(); if (!name) return showToast('Enter name');
-      const g = { id: 'local_' + Date.now(), full_name: name, phone: document.getElementById('newGuestPhone').value.trim(), function_name: document.getElementById('newGuestFunction').value || 'Wedding / Mandap', family_side: document.getElementById('newGuestSide').value, member_count: Number(document.getElementById('newGuestCount').value) || 1, relation: document.getElementById('newGuestRelation').value.trim(), rsvp_status: document.getElementById('newGuestRsvp').value, invite_status: 'Not Sent', created_at: new Date().toISOString() };
-      state.guests.unshift(g); saveLocalBackup(); addDoc(collection(db, 'celebrations', state.familyCode, 'guests'), { ...g, created_at: serverTimestamp() }).catch(() => {});
+      const phone = document.getElementById('newGuestPhone').value.trim(), fnName = document.getElementById('newGuestFunction').value || 'Wedding / Mandap', count = Number(document.getElementById('newGuestCount').value) || 1;
+      const existing = state.guests.find(g => normalizeText(g.function_name) === normalizeText(fnName) && (normalizeText(g.full_name) === normalizeText(name) || (phone && g.phone && phone.replace(/\D/g,'') === g.phone.replace(/\D/g,''))));
+      if (existing && confirm(`${existing.full_name} (${existing.member_count} members) pehle se ${fnName} mein hain.\nOK = Merge karein\nCancel = Alag add karein`)) {
+        existing.member_count = Number(existing.member_count||1) + count; saveLocalBackup(); updateUI(); showToast(`Merged! Total ${existing.member_count}`); go('s07'); return;
+      }
+      const g = { id:'local_'+Date.now(), full_name:name, phone, function_name:fnName, family_side:document.getElementById('newGuestSide').value, member_count:count, relation:document.getElementById('newGuestRelation').value.trim(), rsvp_status:document.getElementById('newGuestRsvp').value, invite_status:'Not Sent', created_at:new Date().toISOString() };
+      state.guests.unshift(g); saveLocalBackup(); addDoc(collection(db,'celebrations',state.familyCode,'guests'), { ...g, created_at:serverTimestamp() }).catch(()=>{});
       document.getElementById('newGuestName').value = ''; showToast('Guest added!'); go('s07');
     };
-    window.toggleGuestRsvp = (id, cur) => { const next = cur === 'Confirmed' ? 'Pending' : 'Confirmed'; const g = state.guests.find(x => x.id === id); if (g) g.rsvp_status = next; saveLocalBackup(); updateUI(); if (!String(id).startsWith('local_')) updateDoc(doc(db, 'celebrations', state.familyCode, 'guests', id), { rsvp_status: next }).catch(() => {}); };
-    window.deleteGuestFromDB = (id) => { if (!confirm('Remove guest?')) return; state.guests = state.guests.filter(x => x.id !== id); saveLocalBackup(); updateUI(); if (!String(id).startsWith('local_')) deleteDoc(doc(db, 'celebrations', state.familyCode, 'guests', id)).catch(() => {}); };
+    window.toggleGuestRsvp = (id, cur) => { const next = cur==='Confirmed'?'Pending':'Confirmed'; const g = state.guests.find(x => x.id===id); if (g) g.rsvp_status = next; saveLocalBackup(); updateUI(); };
+    window.deleteGuestFromDB = (id) => { if (!confirm('Remove guest?')) return; state.guests = state.guests.filter(x => x.id!==id); saveLocalBackup(); updateUI(); };
 
     function renderShagun() {
       const box = document.getElementById('shagunListContainer'); if (!box) return;
-      box.innerHTML = state.shagun.length ? state.shagun.map(s => `<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar avatar-gold">${(s.guest_name||'S').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;">${s.guest_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${s.ceremony || ''} • ${s.custom_tag || 'Shagun'}</p><p style="font-size:11px;color:var(--muted);">${s.shagun_type || ''} ${s.gift_note ? '• ' + s.gift_note : ''}</p></div></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--sage);">₹${Number(s.amount||0).toLocaleString('en-IN')}</strong><button class="del-btn tap" onclick="deleteShagunFromDB('${s.id}')">🗑️</button></div></div>`).join('') : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No entries yet.</div>`;
+      box.innerHTML = state.shagun.length ? state.shagun.map(s => `<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar avatar-gold">${(s.guest_name||'S').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;">${s.guest_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${s.ceremony||''} • ${s.custom_tag||'Shagun'}</p><p style="font-size:11px;color:var(--muted);">${s.shagun_type||''} ${s.gift_note?'• '+s.gift_note:''}</p></div></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--sage);">₹${Number(s.amount||0).toLocaleString('en-IN')}</strong><button class="del-btn tap" onclick="deleteShagunFromDB('${s.id}')">🗑️</button></div></div>`).join('') : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No entries yet.</div>`;
     }
     window.saveShagunToDB = () => {
-      const name = document.getElementById('shagunGuestName').value.trim(), amt = Number(document.getElementById('shagunAmount').value) || 0;
+      const name = document.getElementById('shagunGuestName').value.trim(), amt = Number(document.getElementById('shagunAmount').value) || 0, cer = document.getElementById('shagunCeremony').value || 'Wedding / Mandap';
       if (!name) return showToast('Enter guest name');
-      const s = { id: 'local_' + Date.now(), guest_name: name, ceremony: document.getElementById('shagunCeremony').value || 'Wedding / Mandap', amount: amt, shagun_type: document.getElementById('shagunType').value, custom_tag: document.getElementById('shagunCustomTag').value.trim() || 'Shagun', family_side: document.getElementById('shagunSide').value, gift_note: document.getElementById('shagunNote').value.trim(), created_at: new Date().toISOString() };
-      state.shagun.unshift(s); saveLocalBackup(); addDoc(collection(db, 'celebrations', state.familyCode, 'shagun_entries'), { ...s, created_at: serverTimestamp() }).catch(() => {});
+      const existing = state.shagun.find(s => normalizeText(s.guest_name)===normalizeText(name) && normalizeText(s.ceremony)===normalizeText(cer));
+      if (existing && confirm(`${name} ki ₹${existing.amount} entry pehle se ${cer} mein hai.\nOK = Merge karein (Total ₹${Number(existing.amount)+amt})\nCancel = Alag save karein`)) {
+        existing.amount = Number(existing.amount||0) + amt; saveLocalBackup(); updateUI(); showToast(`Merged! Total ₹${existing.amount}`); go('s10'); return;
+      }
+      const s = { id:'local_'+Date.now(), guest_name:name, ceremony:cer, amount:amt, shagun_type:document.getElementById('shagunType').value, custom_tag:document.getElementById('shagunCustomTag').value.trim()||'Shagun', family_side:document.getElementById('shagunSide').value, gift_note:document.getElementById('shagunNote').value.trim(), created_at:new Date().toISOString() };
+      state.shagun.unshift(s); saveLocalBackup(); addDoc(collection(db,'celebrations',state.familyCode,'shagun_entries'), { ...s, created_at:serverTimestamp() }).catch(()=>{});
       document.getElementById('shagunGuestName').value = ''; document.getElementById('shagunAmount').value = ''; showToast('Saved!'); go('s10');
     };
-    window.deleteShagunFromDB = (id) => { if (!confirm('Delete entry?')) return; state.shagun = state.shagun.filter(x => x.id !== id); saveLocalBackup(); updateUI(); if (!String(id).startsWith('local_')) deleteDoc(doc(db, 'celebrations', state.familyCode, 'shagun_entries', id)).catch(() => {}); };
+    window.deleteShagunFromDB = (id) => { if (!confirm('Delete entry?')) return; state.shagun = state.shagun.filter(x => x.id!==id); saveLocalBackup(); updateUI(); };
 
     function renderEvents() {
       const box = document.getElementById('eventsListContainer'); if (!box) return;
-      box.innerHTML = state.events.map(ev => { const l = ev.checklist || []; return `<div class="card row"><div class="tap" style="flex:1;cursor:pointer;" onclick="openEventChecklist('${ev.id}')"><span class="pill pill-gold" style="margin-bottom:4px;">${ev.day_tag||''} • ${ev.time||''}</span><h3 style="font-size:15px;color:var(--crimson);">${ev.title}</h3><p style="font-size:11.5px;color:var(--muted);">${ev.venue||''}</p><span style="font-size:11px;color:var(--sage);font-weight:600;">${l.filter(i=>i.done).length}/${l.length} Tasks Done →</span></div><button class="del-btn tap" onclick="deleteEventFromDB('${ev.id}')">🗑️</button></div>`; }).join('');
+      box.innerHTML = state.events.map(ev => { const l = ev.checklist||[]; return `<div class="card row"><div class="tap" style="flex:1;cursor:pointer;" onclick="openEventChecklist('${ev.id}')"><span class="pill pill-gold" style="margin-bottom:4px;">${ev.day_tag||''} • ${ev.time||''}</span><h3 style="font-size:15px;color:var(--crimson);">${ev.title}</h3><p style="font-size:11.5px;color:var(--muted);">${ev.venue||''}</p><span style="font-size:11px;color:var(--sage);font-weight:600;">${l.filter(i=>i.done).length}/${l.length} Tasks Done →</span></div><button class="del-btn tap" onclick="deleteEventFromDB('${ev.id}')">🗑️</button></div>`; }).join('');
     }
     window.addEventToDB = () => {
       const t = document.getElementById('newEventTitle').value.trim(); if (!t) return showToast('Enter event name');
-      const ev = { id: 'local_' + Date.now(), title: t, day_tag: document.getElementById('newEventDay').value, time: document.getElementById('newEventTime').value.trim(), venue: document.getElementById('newEventVenue').value.trim(), theme: document.getElementById('newEventTheme').value.trim(), checklist: [] };
-      state.events.push(ev); saveLocalBackup(); addDoc(collection(db, 'celebrations', state.familyCode, 'events'), { ...ev, created_at: serverTimestamp() }).catch(() => {});
+      const ev = { id:'local_'+Date.now(), title:t, day_tag:document.getElementById('newEventDay').value, time:document.getElementById('newEventTime').value.trim(), venue:document.getElementById('newEventVenue').value.trim(), theme:document.getElementById('newEventTheme').value.trim(), checklist:[] };
+      state.events.push(ev); saveLocalBackup(); addDoc(collection(db,'celebrations',state.familyCode,'events'), { ...ev, created_at:serverTimestamp() }).catch(()=>{});
       document.getElementById('newEventTitle').value = ''; showToast('Event added!'); go('s12');
     };
-    window.deleteEventFromDB = (id) => { if (!confirm('Delete event?')) return; state.events = state.events.filter(e => e.id !== id); saveLocalBackup(); updateUI(); if (!String(id).startsWith('local_') && !String(id).startsWith('ev_')) deleteDoc(doc(db, 'celebrations', state.familyCode, 'events', id)).catch(() => {}); };
+    window.deleteEventFromDB = (id) => { if (!confirm('Delete event?')) return; state.events = state.events.filter(e => e.id!==id); saveLocalBackup(); updateUI(); };
     window.openEventChecklist = (id) => { state.activeEventId = id; go('s14'); };
     function renderChecklistScreen() {
-      const ev = state.events.find(e => e.id === state.activeEventId); if (!ev) return;
+      const ev = state.events.find(e => e.id===state.activeEventId); if (!ev) return;
       setTxt('chkEventTitle', ev.title); setTxt('chkEventMeta', `${ev.day_tag||''} • ${ev.venue||''}`);
       const box = document.getElementById('checklistItemsContainer'); if (!box) return;
-      box.innerHTML = (ev.checklist || []).map((t, i) => `<div class="card row"><div class="tap" style="display:flex;gap:10px;align-items:center;flex:1;cursor:pointer;" onclick="toggleChecklistItem(${i})"><span style="font-size:18px;">${t.done?'✅':'⬜'}</span><span style="font-size:14px;${t.done?'text-decoration:line-through;color:var(--muted);':''}">${t.text}</span></div><button class="del-btn tap" onclick="deleteChecklistItem(${i})">✕</button></div>`).join('');
+      box.innerHTML = (ev.checklist||[]).map((t, i) => `<div class="card row"><div class="tap" style="display:flex;gap:10px;align-items:center;flex:1;cursor:pointer;" onclick="toggleChecklistItem(${i})"><span style="font-size:18px;">${t.done?'✅':'⬜'}</span><span style="font-size:14px;${t.done?'text-decoration:line-through;color:var(--muted);':''}">${t.text}</span></div><button class="del-btn tap" onclick="deleteChecklistItem(${i})">✕</button></div>`).join('');
     }
-    window.addChecklistItem = () => { const inp = document.getElementById('newChecklistText'), txt = inp.value.trim(); if (!txt) return; const ev = state.events.find(e => e.id === state.activeEventId); if (!ev) return; ev.checklist = ev.checklist || []; ev.checklist.push({ text: txt, done: false }); inp.value = ''; saveLocalBackup(); renderChecklistScreen(); renderEvents(); };
-    window.toggleChecklistItem = (i) => { const ev = state.events.find(e => e.id === state.activeEventId); if (!ev) return; ev.checklist[i].done = !ev.checklist[i].done; saveLocalBackup(); renderChecklistScreen(); renderEvents(); };
-    window.deleteChecklistItem = (i) => { const ev = state.events.find(e => e.id === state.activeEventId); if (!ev) return; ev.checklist.splice(i, 1); saveLocalBackup(); renderChecklistScreen(); renderEvents(); };
+    window.addChecklistItem = () => { const inp = document.getElementById('newChecklistText'), txt = inp.value.trim(); if (!txt) return; const ev = state.events.find(e => e.id===state.activeEventId); if (!ev) return; ev.checklist = ev.checklist||[]; ev.checklist.push({ text:txt, done:false }); inp.value = ''; saveLocalBackup(); renderChecklistScreen(); renderEvents(); };
+    window.toggleChecklistItem = (i) => { const ev = state.events.find(e => e.id===state.activeEventId); if (!ev) return; ev.checklist[i].done = !ev.checklist[i].done; saveLocalBackup(); renderChecklistScreen(); renderEvents(); };
+    window.deleteChecklistItem = (i) => { const ev = state.events.find(e => e.id===state.activeEventId); if (!ev) return; ev.checklist.splice(i,1); saveLocalBackup(); renderChecklistScreen(); renderEvents(); };
 
-    // FAMILY CO-HOSTS WITH IN-APP EDIT MODAL
     function renderFamily() {
       const box = document.getElementById('familyMembersList'); if (!box) return;
       box.innerHTML = state.family.map(f => `<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar">${(f.full_name||'F').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;">${f.full_name}</strong><p style="font-size:11px;color:var(--muted);">${f.role||''} ${f.relation?'• '+f.relation:''} • ${f.phone||''}</p></div></div><div style="display:flex;gap:6px;"><button class="del-btn tap" style="background:#E7F5EF;color:#1E6F50;border-color:#B8E0CE;" onclick="sendFamilyInviteWhatsApp('${f.id}')">📲</button><button class="del-btn tap" style="background:#FBF4E4;color:#8A6514;border-color:#EAD7A8;" onclick="openEditFamModal('${f.id}')">✏️</button><button class="del-btn tap" onclick="deleteFamilyMemberFromDB('${f.id}')">🗑️</button></div></div>`).join('');
     }
-    window.openEditFamModal = (id) => {
-      const f = state.family.find(m => m.id === id); if (!f) return;
-      document.getElementById('efId').value = f.id; document.getElementById('efName').value = f.full_name || '';
-      document.getElementById('efPhone').value = f.phone || ''; document.getElementById('efRole').value = f.role || 'Admin'; document.getElementById('efRelation').value = f.relation || '';
-      document.getElementById('editFamModal').classList.add('open');
-    };
-    window.saveEditedFamilyMember = () => {
-      const id = document.getElementById('efId').value, f = state.family.find(m => m.id === id); if (!f) return;
-      f.full_name = document.getElementById('efName').value.trim() || f.full_name; f.phone = document.getElementById('efPhone').value.trim(); f.role = document.getElementById('efRole').value; f.relation = document.getElementById('efRelation').value.trim();
-      saveLocalBackup(); updateUI(); closeModal('editFamModal'); showToast('Co-Host updated!');
-    };
-    window.sendFamilyInviteWhatsApp = (id) => {
-      const f = state.family.find(m => m.id === id); if (!f) return;
-      const p = (f.phone || '').replace(/\D/g, ''), fp = p.length === 10 ? '91' + p : p;
-      const msg = encodeURIComponent(`Namaste *${f.full_name}* ji 🙏,\nAapko *Shubhआरंभ* app mein *${f.role}* add kiya gaya hai.\n🔑 Family Code: *${state.familyCode}*\n🌐 https://subharambh-app.vercel.app`);
-      window.open(fp ? `https://wa.me/${fp}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
-    };
-    window.addFamilyMemberToDB = () => {
-      if (state.family.length >= 6) return showToast('Max 6 logins!');
-      const n = document.getElementById('famName').value.trim(), p = document.getElementById('famPhone').value.trim();
-      if (!n || !p) return showToast('Enter name & mobile');
-      const nf = { id: 'local_' + Date.now(), full_name: n, phone: p, role: document.getElementById('famRole').value, relation: document.getElementById('famRelation').value.trim() };
-      state.family.push(nf); saveLocalBackup(); updateUI(); addDoc(collection(db, 'celebrations', state.familyCode, 'family_members'), { ...nf, created_at: serverTimestamp() }).catch(() => {});
-      document.getElementById('famName').value = ''; document.getElementById('famPhone').value = ''; sendFamilyInviteWhatsApp(nf.id);
-    };
-    window.deleteFamilyMemberFromDB = (id) => { if (!confirm('Remove member?')) return; state.family = state.family.filter(f => f.id !== id); saveLocalBackup(); updateUI(); };
+    window.openEditFamModal = (id) => { const f = state.family.find(m => m.id===id); if (!f) return; document.getElementById('efId').value = f.id; document.getElementById('efName').value = f.full_name||''; document.getElementById('efPhone').value = f.phone||''; document.getElementById('efRole').value = f.role||'Admin'; document.getElementById('efRelation').value = f.relation||''; document.getElementById('editFamModal').classList.add('open'); };
+    window.saveEditedFamilyMember = () => { const f = state.family.find(m => m.id===document.getElementById('efId').value); if (!f) return; f.full_name = document.getElementById('efName').value.trim()||f.full_name; f.phone = document.getElementById('efPhone').value.trim(); f.role = document.getElementById('efRole').value; f.relation = document.getElementById('efRelation').value.trim(); saveLocalBackup(); updateUI(); closeModal('editFamModal'); showToast('Updated!'); };
+    window.sendFamilyInviteWhatsApp = (id) => { const f = state.family.find(m => m.id===id); if (!f) return; const p = (f.phone||'').replace(/\D/g,''), fp = p.length===10?'91'+p:p; window.open(fp?`https://wa.me/${fp}?text=${encodeURIComponent(`Namaste *${f.full_name}* ji 🙏,\nAapko *Shubhआरंभ* app mein *${f.role}* add kiya gaya hai.\n🔑 Family Code: *${state.familyCode}*\n🌐 https://subharambh-app.vercel.app`)}`:`https://wa.me/?text=${encodeURIComponent(state.familyCode)}`,'_blank'); };
+    window.addFamilyMemberToDB = () => { if (state.family.length>=6) return showToast('Max 6 logins!'); const n = document.getElementById('famName').value.trim(), p = document.getElementById('famPhone').value.trim(); if (!n||!p) return showToast('Enter name & mobile'); const nf = { id:'local_'+Date.now(), full_name:n, phone:p, role:document.getElementById('famRole').value, relation:document.getElementById('famRelation').value.trim() }; state.family.push(nf); saveLocalBackup(); updateUI(); document.getElementById('famName').value=''; document.getElementById('famPhone').value=''; sendFamilyInviteWhatsApp(nf.id); };
+    window.deleteFamilyMemberFromDB = (id) => { if (!confirm('Remove member?')) return; state.family = state.family.filter(f => f.id!==id); saveLocalBackup(); updateUI(); };
 
-    // AUTH CONNECT / DISCONNECT
-    window.connectGoogleAccount = async () => { try { const r = await signInWithPopup(auth, new GoogleAuthProvider()); state.linkedAccount = `Google (${r.user.email})`; saveLocalBackup(); updateUI(); showToast('Google connected!'); } catch (e) { showToast('Enable Google Sign-In in Firebase Console'); } };
-    window.connectEmailAccount = async () => {
-      const em = prompt('Email ID:'), pw = prompt('Password (min 6 chars):'); if (!em || !pw || pw.length < 6) return;
-      try { const r = await createUserWithEmailAndPassword(auth, em.trim(), pw); state.linkedAccount = `Email (${r.user.email})`; }
-      catch (e) { try { const r = await signInWithEmailAndPassword(auth, em.trim(), pw); state.linkedAccount = `Email (${r.user.email})`; } catch (er) { return showToast('Check email/password'); } }
-      saveLocalBackup(); updateUI(); showToast('Email connected!');
-    };
-    window.connectAppleAccount = async () => { try { const r = await signInWithPopup(auth, new OAuthProvider('apple.com')); state.linkedAccount = `Apple (${r.user.email||'Connected'})`; saveLocalBackup(); updateUI(); showToast('Apple connected!'); } catch (e) { showToast('Requires Apple Developer + Firebase setup'); } };
-    window.disconnectAccount = async () => { await signOut(auth).catch(() => {}); state.linkedAccount = ''; saveLocalBackup(); updateUI(); showToast('Disconnected'); };
+    window.connectGoogleAccount = async (enterAfter=false) => { try { const r = await signInWithPopup(auth, new GoogleAuthProvider()); state.linkedAccount = `Google (${r.user.email})`; if (!state.userName && r.user.displayName) state.userName = r.user.displayName; saveLocalBackup(); updateUI(); showToast('Google connected!'); if (enterAfter) enterDashboard(true); } catch (e) { showToast('Enable Google Sign-In in Firebase Console'); } };
+    window.connectAppleAccount = async (enterAfter=false) => { try { const r = await signInWithPopup(auth, new OAuthProvider('apple.com')); state.linkedAccount = `Apple (${r.user.email||'Connected'})`; saveLocalBackup(); updateUI(); showToast('Apple connected!'); if (enterAfter) enterDashboard(true); } catch (e) { showToast('Requires Apple Developer + Firebase setup'); } };
+    window.disconnectAccount = async () => { await signOut(auth).catch(()=>{}); state.linkedAccount = ''; saveLocalBackup(); updateUI(); showToast('Disconnected'); };
+    window.copyFamilyCode = () => { navigator.clipboard?.writeText(state.familyCode).catch(()=>{}); showToast(`Copied ${state.familyCode}`); };
+    window.shareFamilyCodeWhatsApp = () => { window.open(`https://wa.me/?text=${encodeURIComponent(`Join our wedding on *Shubhआरंभ*!\n🔑 Family Code: *${state.familyCode}*\n🌐 https://subharambh-app.vercel.app`)}`,'_blank'); };
+    window.switchFamilyCode = () => { const c = prompt('Enter Family Code:', state.familyCode); if (!c?.trim()) return; state.familyCode = c.trim().toUpperCase(); saveLocalBackup(); subscribeRealtime(); updateUI(); go('s06'); };
+    window.logoutAccount = () => { if (!confirm('Logout?')) return; unsubscribers.forEach(fn=>fn()); state.userName=''; state.userContact=''; saveLocalBackup(); go('s02'); };
 
-    window.copyFamilyCode = () => { navigator.clipboard?.writeText(state.familyCode).catch(() => {}); showToast(`Copied ${state.familyCode}`); };
-    window.shareFamilyCodeWhatsApp = () => { window.open(`https://wa.me/?text=${encodeURIComponent(`Join our wedding on *Shubhआरंभ*!\n🔑 Family Code: *${state.familyCode}*\n🌐 https://subharambh-app.vercel.app`)}`, '_blank'); };
-    window.switchFamilyCode = () => { const c = prompt('Enter Family Code:', state.familyCode); if (!c || !c.trim()) return; state.familyCode = c.trim().toUpperCase(); saveLocalBackup(); subscribeRealtime(); updateUI(); go('s06'); };
-    window.logoutAccount = () => { if (!confirm('Logout?')) return; unsubscribers.forEach(fn => fn()); state.userName = ''; saveLocalBackup(); go('s02'); };
-
-    // EXPORTS
     window.exportFullReportPDF = () => {
-      if (!window.jspdf?.jsPDF) return showToast('PDF loading, try again');
-      const { jsPDF } = window.jspdf; const pdf = new jsPDF(); const c = state.celebration || {};
-      pdf.setFillColor(178, 58, 72); pdf.rect(0, 0, 210, 28, 'F'); pdf.setTextColor(255,255,255); pdf.setFontSize(18);
-      pdf.text(`ShubhArambh - ${c.bride_name||'Bride'} & ${c.groom_name||'Groom'}`, 14, 14);
-      pdf.setFontSize(10); pdf.text(`Code: ${state.familyCode} | Date: ${formatDisplayDate(c.wedding_date)} | Venue: ${c.city_venue||''}`, 14, 22);
-      pdf.autoTable({ startY: 36, head: [['Guest', 'Function', 'Side', 'Heads', 'RSVP']], body: state.guests.map(g => [g.full_name, g.function_name, g.family_side, g.member_count, g.rsvp_status]), headStyles: { fillColor: [178, 58, 72] } });
-      pdf.autoTable({ startY: pdf.lastAutoTable.finalY + 8, head: [['Guest', 'Ceremony', 'Mode', 'Amount']], body: state.shagun.map(s => [s.guest_name, s.ceremony, s.shagun_type, `Rs. ${s.amount}`]), headStyles: { fillColor: [30, 111, 80] } });
+      if (!window.jspdf?.jsPDF) return showToast('PDF loading...');
+      const { jsPDF } = window.jspdf, pdf = new jsPDF(), c = state.celebration||{};
+      pdf.setFillColor(178,58,72); pdf.rect(0,0,210,28,'F'); pdf.setTextColor(255,255,255); pdf.setFontSize(18);
+      pdf.text(`ShubhArambh - ${c.bride_name||'Bride'} & ${c.groom_name||'Groom'}`,14,14); pdf.setFontSize(10); pdf.text(`Code: ${state.familyCode} | Date: ${formatDisplayDate(c.wedding_date)}`,14,22);
+      pdf.autoTable({ startY:36, head:[['Guest','Function','Side','Heads','RSVP']], body:state.guests.map(g=>[g.full_name,g.function_name,g.family_side,g.member_count,g.rsvp_status]), headStyles:{fillColor:[178,58,72]} });
+      pdf.autoTable({ startY:pdf.lastAutoTable.finalY+8, head:[['Guest','Ceremony','Mode','Amount']], body:state.shagun.map(s=>[s.guest_name,s.ceremony,s.shagun_type,`Rs. ${s.amount}`]), headStyles:{fillColor:[30,111,80]} });
       pdf.save(`ShubhArambh_${state.familyCode}.pdf`); showToast('PDF downloaded!');
     };
     window.exportExcelCSV = () => {
-      const r = [['TYPE','NAME','FUNCTION','AMOUNT/HEADS','MODE/RSVP'], ...state.guests.map(g => ['Guest', `"${g.full_name}"`, `"${g.function_name}"`, g.member_count, g.rsvp_status]), ...state.shagun.map(s => ['Shagun', `"${s.guest_name}"`, `"${s.ceremony}"`, s.amount, s.shagun_type])];
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + r.map(x => x.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `ShubhArambh_${state.familyCode}.csv`; a.click();
+      const r = [['TYPE','NAME','FUNCTION','AMOUNT/HEADS','MODE/RSVP'], ...state.guests.map(g=>['Guest',`"${g.full_name}"`,`"${g.function_name}"`,g.member_count,g.rsvp_status]), ...state.shagun.map(s=>['Shagun',`"${s.guest_name}"`,`"${s.ceremony}"`,s.amount,s.shagun_type])];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+r.map(x=>x.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'})); a.download=`ShubhArambh_${state.familyCode}.csv`; a.click();
     };
 
-    // MEDIA UPLOAD (PHOTO + VIDEO + PDF)
-    const MEDIA_DB = 'shubharambh_media_v10';
-    let upFile = null, upUrl = '';
-    function openMDB() { return new Promise((res, rej) => { const rq = indexedDB.open(MEDIA_DB, 1); rq.onupgradeneeded = e => e.target.result.createObjectStore('inv'); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); }); }
+    const MEDIA_DB = 'shubharambh_media_v11'; let upFile = null, upUrl = '';
+    function openMDB() { return new Promise((res,rej)=>{ const rq=indexedDB.open(MEDIA_DB,1); rq.onupgradeneeded=e=>e.target.result.createObjectStore('inv'); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
     function showMediaPreview(file) {
-      if (!file) return; upFile = file; if (upUrl) URL.revokeObjectURL(upUrl); upUrl = URL.createObjectURL(file);
-      document.getElementById('uploadedMediaWrapper').style.display = 'block';
-      const img = document.getElementById('uploadedCardImg'), vid = document.getElementById('uploadedCardVideo'), pdf = document.getElementById('uploadedCardPdf');
-      img.style.display = vid.style.display = pdf.style.display = 'none';
-      if (file.type === 'application/pdf') { pdf.style.display = 'block'; setTxt('uploadedPdfName', file.name || 'Invite.pdf'); document.getElementById('uploadedPdfLink').href = upUrl; }
-      else if (file.type?.startsWith('video/')) { vid.style.display = 'block'; vid.src = upUrl; }
-      else { img.style.display = 'block'; img.src = upUrl; }
+      if (!file) return; upFile=file; if (upUrl) URL.revokeObjectURL(upUrl); upUrl=URL.createObjectURL(file);
+      document.getElementById('uploadedMediaWrapper').style.display='block';
+      const img=document.getElementById('uploadedCardImg'), vid=document.getElementById('uploadedCardVideo'), pdf=document.getElementById('uploadedCardPdf');
+      img.style.display=vid.style.display=pdf.style.display='none';
+      if (file.type==='application/pdf') { pdf.style.display='block'; setTxt('uploadedPdfName',file.name||'Invite.pdf'); document.getElementById('uploadedPdfLink').href=upUrl; }
+      else if (file.type?.startsWith('video/')) { vid.style.display='block'; vid.src=upUrl; } else { img.style.display='block'; img.src=upUrl; }
     }
-    window.handleGalleryInviteUpload = async (ev) => {
-      const f = ev.target.files?.[0]; if (!f) return; showMediaPreview(f);
-      try { const d = await openMDB(); const tx = d.transaction('inv', 'readwrite'); tx.objectStore('inv').put(f, 'main'); } catch (e) {}
-      showToast('Invite saved!');
-    };
-    window.clearUploadedInvite = async () => {
-      upFile = null; document.getElementById('uploadedMediaWrapper').style.display = 'none';
-      try { const d = await openMDB(); d.transaction('inv', 'readwrite').objectStore('inv').delete('main'); } catch (e) {}
-    };
-    window.shareUploadedInviteWhatsApp = async () => {
-      const t = `🪔 Wedding Invitation (Code: ${state.familyCode})`;
-      if (upFile && navigator.canShare?.({ files: [upFile] })) { try { await navigator.share({ files: [upFile], text: t }); return; } catch (e) {} }
-      window.open(`https://wa.me/?text=${encodeURIComponent(t)}`, '_blank');
-    };
+    window.handleGalleryInviteUpload = async (ev) => { const f=ev.target.files?.[0]; if (!f) return; showMediaPreview(f); try { const d=await openMDB(); d.transaction('inv','readwrite').objectStore('inv').put(f,'main'); } catch(e){} showToast('Invite saved!'); };
+    window.clearUploadedInvite = async () => { upFile=null; document.getElementById('uploadedMediaWrapper').style.display='none'; try { const d=await openMDB(); d.transaction('inv','readwrite').objectStore('inv').delete('main'); } catch(e){} };
+    window.shareUploadedInviteWhatsApp = async () => { const t=`🪔 Wedding Invitation (Code: ${state.familyCode})`; if (upFile && navigator.canShare?.({files:[upFile]})) { try { await navigator.share({files:[upFile],text:t}); return; } catch(e){} } window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,'_blank'); };
 
     async function renderInviteStudio() {
-      try { const d = await openMDB(); const rq = d.transaction('inv', 'readonly').objectStore('inv').get('main'); rq.onsuccess = () => { if (rq.result) showMediaPreview(rq.result); }; } catch (e) {}
-      const bar = document.getElementById('ceremonyChipsBar'); if (!bar) return;
-      bar.innerHTML = Object.keys(state.ceremonyCards).map(k => `<div class="chip ${state.activeCeremonyKey===k?'active':''}" onclick="selectCeremonyCard('${k}')">${state.ceremonyCards[k].label}</div>`).join('');
-      const card = state.ceremonyCards[state.activeCeremonyKey];
-      document.getElementById('inpCardTitle').value = card.title; document.getElementById('inpCardCouple').value = card.couple;
-      document.getElementById('inpCardDate').value = card.date; document.getElementById('inpCardVenue').value = card.venue; document.getElementById('inpCardNote').value = card.note;
+      try { const d=await openMDB(); const rq=d.transaction('inv','readonly').objectStore('inv').get('main'); rq.onsuccess=()=>{ if (rq.result) showMediaPreview(rq.result); }; } catch(e){}
+      const bar=document.getElementById('ceremonyChipsBar'); if (!bar) return;
+      bar.innerHTML=Object.keys(state.ceremonyCards).map(k=>`<div class="chip ${state.activeCeremonyKey===k?'active':''}" onclick="selectCeremonyCard('${k}')">${state.ceremonyCards[k].label}</div>`).join('');
+      const card=state.ceremonyCards[state.activeCeremonyKey];
+      document.getElementById('inpCardTitle').value=card.title; document.getElementById('inpCardCouple').value=card.couple;
+      document.getElementById('inpCardDate').value=card.date; document.getElementById('inpCardVenue').value=card.venue; document.getElementById('inpCardNote').value=card.note;
       applyCard(card);
     }
-    function applyCard(c) { document.getElementById('inviteCardPreview').className = `invite-canvas ${c.theme}`; setTxt('cardCeremonyTitle', c.title); setTxt('inviteCoupleNames', c.couple); setTxt('inviteDateText', c.date); setTxt('inviteVenueText', c.venue); setTxt('cardFooterNote', c.note); }
-    window.selectCeremonyCard = (k) => { state.activeCeremonyKey = k; renderInviteStudio(); };
-    window.setCardTheme = (t) => { state.ceremonyCards[state.activeCeremonyKey].theme = t; saveLocalBackup(); applyCard(state.ceremonyCards[state.activeCeremonyKey]); };
-    window.syncCardEdits = () => { const c = state.ceremonyCards[state.activeCeremonyKey]; c.title = document.getElementById('inpCardTitle').value; c.couple = document.getElementById('inpCardCouple').value; c.date = document.getElementById('inpCardDate').value; c.venue = document.getElementById('inpCardVenue').value; c.note = document.getElementById('inpCardNote').value; saveLocalBackup(); applyCard(c); };
-    window.downloadCardAsImage = () => showToast('Use Save PDF for high-resolution card');
-    window.printCardAsPDF = () => { if (!window.jspdf?.jsPDF) return; const { jsPDF } = window.jspdf, c = state.ceremonyCards[state.activeCeremonyKey], p = new jsPDF(); p.setFillColor(142,40,53); p.rect(0,0,210,297,'F'); p.setTextColor(255,248,235); p.setFontSize(28); p.text(c.title, 105, 80, { align:'center' }); p.setFontSize(34); p.text(c.couple, 105, 130, { align:'center' }); p.setFontSize(18); p.text(`${c.date} | ${c.venue}`, 105, 170, { align:'center' }); p.save(`${c.title}.pdf`); };
-    window.shareEditedCardWhatsApp = () => { const c = state.ceremonyCards[state.activeCeremonyKey]; window.open(`https://wa.me/?text=${encodeURIComponent(`🪔 *${c.title}*\n*${c.couple}*\n📅 ${c.date}\n📍 ${c.venue}`)}`, '_blank'); };
-    function renderInviteChecklist() {
-      const box = document.getElementById('inviteChecklistContainer'); if (!box) return;
-      box.innerHTML = state.guests.map(g => `<div class="card row"><div><strong style="font-size:13.5px;">${g.full_name}</strong><p style="font-size:11px;color:var(--muted);">${g.phone||'No phone'}</p></div><button class="btn ${g.invite_status==='Sent'?'btn-sage':'btn-outline'} tap" style="width:auto;padding:7px 12px;font-size:12px;" onclick="sendWhatsAppToGuest('${g.id}','${(g.full_name||'').replace(/'/g,'')}','${g.phone||''}')">${g.invite_status==='Sent'?'✓ Sent':'📲 Send'}</button></div>`).join('');
-    }
-    window.sendWhatsAppToGuest = (id, name, phone) => { const g = state.guests.find(x => x.id === id); if (g) g.invite_status = 'Sent'; saveLocalBackup(); renderInviteChecklist(); const p = (phone||'').replace(/\D/g,''), fp = p.length===10?'91'+p:p; const c = state.ceremonyCards[state.activeCeremonyKey]; window.open(fp?`https://wa.me/${fp}?text=${encodeURIComponent(`Namaste *${name}* ji, invited to *${c.title}* of *${c.couple}*.`)}`:`https://wa.me/?text=${encodeURIComponent(c.title)}`, '_blank'); };
+    function applyCard(c) { document.getElementById('inviteCardPreview').className=`invite-canvas ${c.theme}`; setTxt('cardCeremonyTitle',c.title); setTxt('inviteCoupleNames',c.couple); setTxt('inviteDateText',c.date); setTxt('inviteVenueText',c.venue); setTxt('cardFooterNote',c.note); }
+    window.selectCeremonyCard = (k) => { state.activeCeremonyKey=k; renderInviteStudio(); };
+    window.setCardTheme = (t) => { state.ceremonyCards[state.activeCeremonyKey].theme=t; saveLocalBackup(); applyCard(state.ceremonyCards[state.activeCeremonyKey]); };
+    window.syncCardEdits = () => { const c=state.ceremonyCards[state.activeCeremonyKey]; c.title=document.getElementById('inpCardTitle').value; c.couple=document.getElementById('inpCardCouple').value; c.date=document.getElementById('inpCardDate').value; c.venue=document.getElementById('inpCardVenue').value; c.note=document.getElementById('inpCardNote').value; saveLocalBackup(); applyCard(c); };
+    window.downloadCardAsImage = () => {
+      const card=state.ceremonyCards[state.activeCeremonyKey], canvas=document.createElement('canvas'); canvas.width=900; canvas.height=1200;
+      const ctx=canvas.getContext('2d'), map={'theme-royal':['#8E2835','#52131C','#FFF8EB'],'theme-marigold':['#FFF4D6','#FDE1A3','#5C2C06'],'theme-mehandi':['#164A38','#0D2E22','#F4EFE6'],'theme-ivory':['#FFFDF9','#F5ECE0','#3D2329']};
+      const [c1,c2,tc]=map[card.theme]||map['theme-royal'], g=ctx.createLinearGradient(0,0,900,1200); g.addColorStop(0,c1); g.addColorStop(1,c2);
+      ctx.fillStyle=g; ctx.fillRect(0,0,900,1200); ctx.strokeStyle='#C59B27'; ctx.lineWidth=10; ctx.strokeRect(45,45,810,1110);
+      ctx.textAlign='center'; ctx.fillStyle='#C59B27'; ctx.font='bold 28px sans-serif'; ctx.fillText('॥ श्री गणेशाय नमः ॥',450,160);
+      ctx.font='bold 64px Georgia,serif'; ctx.fillText(card.title,450,310); ctx.fillStyle=tc; ctx.font='bold 76px Georgia,serif'; ctx.fillText(card.couple,450,540);
+      ctx.fillStyle='#C59B27'; ctx.fillRect(350,610,200,4); ctx.fillStyle=tc; ctx.font='bold 34px sans-serif'; ctx.fillText(card.date,450,720);
+      ctx.font='30px sans-serif'; ctx.fillText(card.venue,450,790); ctx.font='italic 26px sans-serif'; ctx.fillText(card.note,450,980);
+      const a=document.createElement('a'); a.download=`${card.title.replace(/\s+/g,'_')}_Invite.png`; a.href=canvas.toDataURL('image/png'); a.click(); showToast('PNG saved!');
+    };
+    window.printCardAsPDF = () => { if (!window.jspdf?.jsPDF) return; const {jsPDF}=window.jspdf, c=state.ceremonyCards[state.activeCeremonyKey], p=new jsPDF(); p.setFillColor(142,40,53); p.rect(0,0,210,297,'F'); p.setTextColor(255,248,235); p.setFontSize(28); p.text(c.title,105,80,{align:'center'}); p.setFontSize(34); p.text(c.couple,105,130,{align:'center'}); p.setFontSize(18); p.text(`${c.date} | ${c.venue}`,105,170,{align:'center'}); p.save(`${c.title}.pdf`); };
+    window.shareEditedCardWhatsApp = () => { const c=state.ceremonyCards[state.activeCeremonyKey]; window.open(`https://wa.me/?text=${encodeURIComponent(`🪔 *${c.title}*\n*${c.couple}*\n📅 ${c.date}\n📍 ${c.venue}`)}`,'_blank'); };
+    function renderInviteChecklist() { const box=document.getElementById('inviteChecklistContainer'); if (!box) return; box.innerHTML=state.guests.map(g=>`<div class="card row"><div><strong style="font-size:13.5px;">${g.full_name}</strong><p style="font-size:11px;color:var(--muted);">${g.phone||'No phone'}</p></div><button class="btn ${g.invite_status==='Sent'?'btn-sage':'btn-outline'} tap" style="width:auto;padding:7px 12px;font-size:12px;" onclick="sendWhatsAppToGuest('${g.id}','${(g.full_name||'').replace(/'/g,'')}','${g.phone||''}')">${g.invite_status==='Sent'?'✓ Sent':'📲 Send'}</button></div>`).join(''); }
+    window.sendWhatsAppToGuest = (id,name,phone) => { const g=state.guests.find(x=>x.id===id); if (g) g.invite_status='Sent'; saveLocalBackup(); renderInviteChecklist(); const p=(phone||'').replace(/\D/g,''), fp=p.length===10?'91'+p:p, c=state.ceremonyCards[state.activeCeremonyKey]; window.open(fp?`https://wa.me/${fp}?text=${encodeURIComponent(`Namaste *${name}* ji, invited to *${c.title}* of *${c.couple}*.`)}`:`https://wa.me/?text=${encodeURIComponent(c.title)}`,'_blank'); };
   </script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});</script>
 </body>
