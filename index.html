@@ -1529,9 +1529,6 @@
 
     function renderShagun() {
       const box = document.getElementById('shagunListContainer');
-function renderShagun() {
-      const box = document.getElementById('shagunListContainer');
-      if (!box) return;
       if (state.shagun.length === 0) {
         box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px; padding:24px;">No Shagun / Chandlo entries yet. Tap <strong>+ Record</strong> to save your first entry!</div>`;
         return;
