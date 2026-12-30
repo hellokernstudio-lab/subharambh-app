@@ -147,28 +147,37 @@
       <button class="btn btn-primary tap" style="margin-top:16px;" onclick="continueFromLanguage()">Continue →</button>
     </div>
 
-    <!-- S02: FRONT LOGIN (GOOGLE / APPLE / NAME+MOBILE-EMAIL + SKIP) -->
+    <!-- S02: FRONT LOGIN (GOOGLE / APPLE / OTP + SKIP AT BOTTOM) -->
     <div id="s02" class="screen">
       <div class="row" style="margin-bottom:6px;">
         <button class="pill pill-gold tap" style="border:none; cursor:pointer;" onclick="go('s00')">🌐 Language</button>
-        <button class="pill pill-gold tap" style="border:none; cursor:pointer; font-weight:700; padding:7px 14px;" onclick="skipToDashboard()">Skip →</button>
+        <span style="width:40px;"></span>
       </div>
       <div style="text-align:center; padding:6px 6px 14px;">
         <div class="brand-logo"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></div>
         <h2 style="font-size:19px; margin-top:8px;">Sign in to continue</h2>
-        <p style="font-size:12px; color:var(--muted); margin-top:2px;">Save &amp; sync your wedding across devices</p>
+        <p style="font-size:12px; color:var(--muted); margin-top:2px;">Verify with OTP or continue with Google / Apple</p>
       </div>
       <div class="card">
         <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:14px;">
           <button class="btn btn-outline tap" style="font-size:13.5px; padding:11px; border-color:#E5DBD0; color:var(--ink);" onclick="connectGoogleAccount(true)">🌐 Continue with Google</button>
           <button class="btn tap" style="font-size:13.5px; padding:11px; background:#1F1B1C; color:#FFF;" onclick="connectAppleAccount(true)"> Continue with Apple</button>
         </div>
-        <div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0;">— OR CONTINUE WITH NAME &amp; MOBILE/EMAIL —</div>
+        <div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0;">— OR LOGIN WITH OTP —</div>
         <label style="margin-top:4px;">Your Name</label>
         <input id="loginName" type="text" placeholder="e.g. Pratiksha Geraiya" />
         <label>Mobile Number ya Email ID</label>
         <input id="loginContact" type="text" placeholder="9825012345 or name@gmail.com" />
-        <button class="btn btn-primary tap" style="margin-top:14px;" onclick="simpleLoginEnter()">Continue →</button>
+
+        <div id="otpSection" style="display:none; margin-top:8px;">
+          <label>Enter 4-Digit OTP</label>
+          <input id="otpInput" type="tel" maxlength="4" placeholder="1234" style="letter-spacing:8px; text-align:center; font-size:18px; font-weight:700;" />
+          <p id="otpHint" style="font-size:11px; color:var(--sage); margin-top:4px;"></p>
+        </div>
+
+        <button id="sendOtpBtn" class="btn btn-primary tap" style="margin-top:14px;" onclick="requestDemoOtp()">Send OTP →</button>
+        <button id="verifyOtpBtn" class="btn btn-sage tap" style="margin-top:10px; display:none;" onclick="verifyOtpAndEnter()">Verify OTP &amp; Continue →</button>
+
         <div style="text-align:center; margin-top:12px;">
           <a style="font-size:12px; color:var(--crimson); font-weight:700; cursor:pointer;" onclick="toggleJoinCodeBox()">Have a Family Code? Join Family ▾</a>
         </div>
@@ -176,6 +185,11 @@
           <input id="joinFamilyCodeInput" type="text" placeholder="e.g. SHUBH-4821" style="text-transform:uppercase; font-weight:700;" />
           <button class="btn btn-outline tap" style="margin-top:8px; padding:10px; font-size:13px;" onclick="joinWithFamilyCode()">Join Family Workspace</button>
         </div>
+      </div>
+
+      <!-- Skip Button at Bottom -->
+      <div style="text-align:center; margin-top:10px;">
+        <button class="btn tap" style="background:transparent; color:var(--muted); border:1px solid var(--border); padding:11px; font-size:13px;" onclick="skipToDashboard()">Skip for now →</button>
       </div>
     </div>
 
@@ -218,6 +232,23 @@
         <a id="lblSeeAll" onclick="go('s12')">See All ›</a>
       </div>
       <div id="dashPosterRow" class="bms-posters"></div>
+    </div>
+
+    <!-- S23: ADMIN PERSONAL DETAILS -->
+    <div id="s23" class="screen">
+      <h2>Personal Details</h2>
+      <p class="sub">Apna naam, email aur mobile number yahan update karein</p>
+      <div class="card">
+        <label>Full Name</label>
+        <input id="pdName" type="text" placeholder="e.g. Pratiksha Geraiya" />
+        <label>Mobile Number</label>
+        <input id="pdPhone" type="tel" placeholder="9825012345" />
+        <label>Email ID</label>
+        <input id="pdEmail" type="email" placeholder="name@gmail.com" />
+        <label>Role / Relation</label>
+        <input id="pdRole" type="text" placeholder="e.g. Admin / Sister of Bride" />
+        <button class="btn btn-primary tap" style="margin-top:16px;" onclick="saveAdminPersonalDetails()">Save Personal Details</button>
+      </div>
     </div>
 
     <!-- S19: EDIT WEDDING DETAILS -->
@@ -399,17 +430,17 @@
 
     <!-- S18: ADMIN / PROFILE HUB -->
     <div id="s18" class="screen">
-      <h2>Profile &amp; Admin</h2><p class="sub">Manage account, family &amp; settings</p>
-      <div class="card" style="background:linear-gradient(135deg,#B23A48 0%,#7A202B 100%); color:#FFF; border:none;">
+      <h2>Profile &amp; Admin</h2><p class="sub">Manage your personal details, family &amp; settings</p>
+      <div class="card tap" onclick="go('s23')" style="background:linear-gradient(135deg,#B23A48 0%,#7A202B 100%); color:#FFF; border:none; cursor:pointer;">
         <div class="row">
           <div style="display:flex; gap:12px; align-items:center; flex:1; min-width:0;">
             <div style="width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">👤</div>
             <div style="overflow:hidden;">
               <strong id="adminUserName" style="font-size:15.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Guest Host</strong>
-              <p id="adminUserSub" style="font-size:11px; opacity:0.88;">Guest Mode</p>
+              <p id="adminUserSub" style="font-size:11px; opacity:0.88;">Tap to edit name, email &amp; phone</p>
             </div>
           </div>
-          <button id="adminLoginBtn" class="pill tap" style="background:#FFF; color:var(--crimson); border:none; cursor:pointer; font-weight:700; padding:7px 12px;" onclick="go('s02')">Sign In ›</button>
+          <span class="pill" style="background:#FFF; color:var(--crimson); font-weight:700; padding:6px 12px;">Edit ›</span>
         </div>
       </div>
 
@@ -479,12 +510,8 @@
           <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">🔄</span><strong style="font-size:14px;">Join Another Family Code</strong></div>
           <span style="color:var(--muted); font-size:18px;">›</span>
         </div>
-        <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="connectGoogleAccount(false)">
+        <div class="row tap" style="padding:13px 2px; cursor:pointer;" onclick="connectGoogleAccount(false)">
           <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">🌐</span><strong style="font-size:14px;">Connect Google Account</strong></div>
-          <span style="color:var(--muted); font-size:18px;">›</span>
-        </div>
-        <div class="row tap" style="padding:13px 2px; cursor:pointer;" onclick="go('s02')">
-          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">✉️</span><strong style="font-size:14px;">Connect Email / Account</strong></div>
           <span style="color:var(--muted); font-size:18px;">›</span>
         </div>
       </div>
@@ -551,16 +578,16 @@
     });
     const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
     const auth = getAuth(app);
-    const STORAGE_KEY = 'shubharambh_v14';
+    const STORAGE_KEY = 'shubharambh_v15';
 
     const INDIAN_LANGUAGES = [
-      { code: 'en', name: 'English', native: 'English' }, { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
-      { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી' }, { code: 'mr', name: 'Marathi', native: 'मराठी' },
-      { code: 'ta', name: 'Tamil', native: 'தமிழ்' }, { code: 'te', name: 'Telugu', native: 'తెలుగు' },
-      { code: 'bn', name: 'Bengali', native: 'বাংলা' }, { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ' },
-      { code: 'ml', name: 'Malayalam', native: 'മലയാളം' }, { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
-      { code: 'or', name: 'Odia', native: 'ଓଡ଼ିଆ' }, { code: 'as', name: 'Assamese', native: 'অসমীয়া' },
-      { code: 'ur', name: 'Urdu', native: 'اردو' }
+      { code:'en', name:'English', native:'English' }, { code:'hi', name:'Hindi', native:'हिन्दी' },
+      { code:'gu', name:'Gujarati', native:'ગુજરાતી' }, { code:'mr', name:'Marathi', native:'मराठी' },
+      { code:'ta', name:'Tamil', native:'தமிழ்' }, { code:'te', name:'Telugu', native:'తెలుగు' },
+      { code:'bn', name:'Bengali', native:'বাংলা' }, { code:'kn', name:'Kannada', native:'ಕನ್ನಡ' },
+      { code:'ml', name:'Malayalam', native:'മലയാളം' }, { code:'pa', name:'Punjabi', native:'ਪੰਜਾਬੀ' },
+      { code:'or', name:'Odia', native:'ଓଡ଼ିଆ' }, { code:'as', name:'Assamese', native:'অসমীয়া' },
+      { code:'ur', name:'Urdu', native:'اردو' }
     ];
 
     const UI_STRINGS = {
@@ -574,7 +601,7 @@
     function normalizeText(v) { const s = String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); return ['shubh vivah (wedding)','wedding / mandap','wedding','mandap'].includes(s) ? 'wedding / mandap' : s; }
 
     let state = {
-      userName:'', userContact:'', familyCode:'', linkedAccount:'', language:'en', langSelected:false, seenWelcome:false,
+      userName:'', userPhone:'', userEmail:'', userRole:'Admin', userContact:'', familyCode:'', linkedAccount:'', language:'en', langSelected:false, seenWelcome:false,
       celebration:{ bride_name:'Bride', groom_name:'Groom', wedding_date:'2027-02-16', city_venue:'Rajkot', total_budget:1850000 },
       customInviteTypes:['Wedding / Mandap','Reception','Mehandi','Haldi Utsav','Sangeet','Chandlo / Shagun','Mameru / Mosalu'],
       guests:[], shagun:[], family:[], events:[], activeEventId:null, activeCeremonyKey:'mandap',
@@ -611,34 +638,58 @@
     window.selectAppLanguage = (code) => { state.language = code; state.langSelected = true; saveLocalBackup(); renderLangGrid(); applyLanguage(); const f = INDIAN_LANGUAGES.find(x => x.code===code); showToast(`Language: ${f?f.native:code}`); };
     window.continueFromLanguage = () => { state.langSelected = true; saveLocalBackup(); go(state.userName ? 's06' : 's02'); };
 
-    const navMap = { s06:'home', s19:'home', s18:'home', s20:'home', s21:'home', s22:'home', s07:'guests', s08:'guests', s12:'events', s13:'events', s14:'events', s10:'ledger', s15:'ledger' };
+    // RELIABLE BACK ARROW & HARDWARE BACK FIX
+    const navMap = { s06:'home', s19:'home', s18:'home', s20:'home', s21:'home', s22:'home', s23:'home', s07:'guests', s08:'guests', s12:'events', s13:'events', s14:'events', s10:'ledger', s15:'ledger' };
     window.go = (screenId, fromPop=false) => {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(screenId)?.classList.add('active');
+      const target = document.getElementById(screenId); if (!target) return;
+      target.classList.add('active');
       currentScreen = screenId;
       document.getElementById('globalNav').style.display = ['s00','s01','s02'].includes(screenId) ? 'none' : 'flex';
       document.getElementById('topStrip').style.display = ['s00','s01','s02','s06'].includes(screenId) ? 'none' : 'flex';
       document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.nav === navMap[screenId]));
       if (!fromPop && screenId !== 's01') {
-        if (navHistory[navHistory.length-1] !== screenId) navHistory.push(screenId);
-        history.pushState({ screen: screenId }, '', '');
+        if (navHistory[navHistory.length-1] !== screenId) {
+          navHistory.push(screenId);
+          history.pushState({ screen: screenId }, '', '#' + screenId);
+        }
       }
       if (screenId==='s00') renderLangGrid();
       if (screenId==='s11') renderInviteStudio();
       if (screenId==='s19') prefillWeddingForm();
+      if (screenId==='s23') prefillPersonalDetails();
       updateUI();
       document.querySelector('.phone-frame').scrollTop = 0;
     };
-    window.goBack = () => { if (navHistory.length > 1) { navHistory.pop(); go(navHistory[navHistory.length-1], true); } else if (currentScreen !== 's06') go('s06', true); };
-    window.addEventListener('popstate', (e) => { if (['s06','s02','s00'].includes(currentScreen)) return; go(e.state?.screen || 's06', true); });
+    window.goBack = () => {
+      if (navHistory.length > 1) { navHistory.pop(); go(navHistory[navHistory.length-1] || 's06', true); }
+      else { go('s06', true); }
+    };
+    window.addEventListener('popstate', () => {
+      if (['s06','s02','s00','s01'].includes(currentScreen)) return;
+      window.goBack();
+    });
 
     setTimeout(() => { applyLanguage(); if (state.userName) enterDashboard(false); else if (!state.langSelected) go('s00', true); else go('s02', true); }, 1400);
 
-    window.simpleLoginEnter = () => {
-      const name = document.getElementById('loginName').value.trim();
+    // OTP LOGIN
+    let generatedOtp = '';
+    window.requestDemoOtp = () => {
       const contact = document.getElementById('loginContact').value.trim();
-      if (!name && !contact) return showToast('Enter Name or Mobile/Email');
-      state.userName = name || 'Host'; state.userContact = contact;
+      if (!contact) return showToast('Enter Mobile number or Email ID');
+      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('otpSection').style.display = 'block';
+      document.getElementById('verifyOtpBtn').style.display = 'inline-flex';
+      document.getElementById('sendOtpBtn').textContent = 'Resend OTP';
+      setTxt('otpHint', `Testing OTP: ${generatedOtp}`);
+      showToast(`OTP sent: ${generatedOtp}`);
+    };
+    window.verifyOtpAndEnter = () => {
+      if (document.getElementById('otpInput').value.trim() !== generatedOtp) return showToast('Invalid OTP');
+      state.userName = document.getElementById('loginName').value.trim() || 'Host';
+      const contact = document.getElementById('loginContact').value.trim();
+      state.userContact = contact;
+      if (contact.includes('@')) state.userEmail = contact; else state.userPhone = contact;
       enterDashboard(true);
     };
     window.skipToDashboard = () => { state.userName = state.userName || 'Guest Host'; enterDashboard(true); };
@@ -680,6 +731,22 @@
       } catch(e){}
     }
 
+    // ADMIN PERSONAL DETAILS
+    function prefillPersonalDetails() {
+      document.getElementById('pdName').value = state.userName || '';
+      document.getElementById('pdPhone').value = state.userPhone || '';
+      document.getElementById('pdEmail').value = state.userEmail || '';
+      document.getElementById('pdRole').value = state.userRole || 'Admin';
+    }
+    window.saveAdminPersonalDetails = () => {
+      state.userName = document.getElementById('pdName').value.trim() || 'Admin';
+      state.userPhone = document.getElementById('pdPhone').value.trim();
+      state.userEmail = document.getElementById('pdEmail').value.trim();
+      state.userRole = document.getElementById('pdRole').value.trim() || 'Admin';
+      state.userContact = state.userEmail || state.userPhone;
+      saveLocalBackup(); updateUI(); showToast('Personal details updated!'); goBack();
+    };
+
     function prefillWeddingForm() {
       const c = state.celebration || {};
       document.getElementById('editBride').value = c.bride_name || '';
@@ -709,10 +776,8 @@
       const c = state.celebration||{}, couple = `${c.bride_name||'Bride'} & ${c.groom_name||'Groom'}`, fmtDate = formatDisplayDate(c.wedding_date);
       setTxt('heroCoupleTitle', couple); setTxt('heroDateVenue', `${fmtDate} • ${c.city_venue||'Rajkot'}`);
       setTxt('heroCodeBadge', state.familyCode); setTxt('inviteCodeBadge', state.familyCode); setTxt('familyCodeCard', state.familyCode);
-      const isSignedIn = Boolean(state.linkedAccount || state.userContact);
       setTxt('adminUserName', state.userName||'Guest Host');
-      setTxt('adminUserSub', isSignedIn ? (state.linkedAccount||state.userContact) : `Guest Mode • ${state.familyCode}`);
-      document.getElementById('adminLoginBtn').textContent = isSignedIn ? 'Account ›' : 'Sign In ›';
+      setTxt('adminUserSub', state.userEmail || state.userPhone || 'Tap to edit name, email & phone');
       setTxt('menuWeddingSub', `${couple} • ${fmtDate}`); setTxt('menuFamilySub', `${state.family.length} / 6 logins • ${state.familyCode}`);
       setTxt('linkedAccountStatus', state.linkedAccount ? `Status: Connected with ${state.linkedAccount}` : 'Status: Family Code only');
       document.getElementById('disconnectAcctBtn').style.display = state.linkedAccount ? 'inline-flex' : 'none';
@@ -862,7 +927,7 @@
       if(!String(id).startsWith('local_')) deleteDoc(doc(db,'celebrations',state.familyCode,'family_members',id)).catch(()=>{});
     };
 
-    window.connectGoogleAccount = async (enterAfter=false)=>{ try{ const r=await signInWithPopup(auth,new GoogleAuthProvider()); state.linkedAccount=`Google (${r.user.email})`; if(!state.userName&&r.user.displayName) state.userName=r.user.displayName; saveLocalBackup(); updateUI(); showToast('Google connected!'); if(enterAfter) enterDashboard(true); }catch(e){ showToast('Enable Google Sign-In in Firebase Console'); } };
+    window.connectGoogleAccount = async (enterAfter=false)=>{ try{ const r=await signInWithPopup(auth,new GoogleAuthProvider()); state.linkedAccount=`Google (${r.user.email})`; state.userEmail=r.user.email||''; if(!state.userName&&r.user.displayName) state.userName=r.user.displayName; saveLocalBackup(); updateUI(); showToast('Google connected!'); if(enterAfter) enterDashboard(true); }catch(e){ showToast('Enable Google Sign-In in Firebase Console'); } };
     window.connectAppleAccount = async (enterAfter=false)=>{ try{ const r=await signInWithPopup(auth,new OAuthProvider('apple.com')); state.linkedAccount=`Apple (${r.user.email||'Connected'})`; saveLocalBackup(); updateUI(); showToast('Apple connected!'); if(enterAfter) enterDashboard(true); }catch(e){ showToast('Requires Apple Developer + Firebase setup'); } };
     window.disconnectAccount = async ()=>{ await signOut(auth).catch(()=>{}); state.linkedAccount=''; saveLocalBackup(); updateUI(); showToast('Disconnected'); };
     window.copyFamilyCode = ()=>{ navigator.clipboard?.writeText(state.familyCode).catch(()=>{}); showToast(`Copied ${state.familyCode}`); };
@@ -886,7 +951,7 @@
       const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+r.map(x=>x.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'})); a.download=`ShubhArambh_${state.familyCode}.csv`; a.click();
     };
 
-    const MEDIA_DB='shubharambh_media_v14'; let upFile=null, upUrl='';
+    const MEDIA_DB='shubharambh_media_v15'; let upFile=null, upUrl='';
     function openMDB(){ return new Promise((res,rej)=>{ const rq=indexedDB.open(MEDIA_DB,1); rq.onupgradeneeded=e=>e.target.result.createObjectStore('inv'); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
     function showMediaPreview(file){
       if(!file) return; upFile=file; if(upUrl) URL.revokeObjectURL(upUrl); upUrl=URL.createObjectURL(file);
