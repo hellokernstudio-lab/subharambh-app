@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#B23A48" />
-  <title>Subhआरंभ — Live Wedding & Shagun Planner</title>
+  <title>Shubhआरंभ — Live Wedding & Shagun Planner</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -279,6 +279,112 @@
     .theme-mehandi { background: linear-gradient(160deg, #164A38 0%, #0D2E22 100%); color: #F4EFE6; }
     .theme-ivory { background: linear-gradient(160deg, #FFFDF9 0%, #F5ECE0 100%); color: #3D2329; }
 
+    /* === BookMyShow Style Home Layout === */
+    .bms-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0 12px;
+      border-bottom: 1px solid #EFE6DB;
+      margin-bottom: 12px;
+    }
+    .bms-loc {
+      font-size: 11.5px;
+      color: var(--crimson);
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+    .bms-cats {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      scrollbar-width: none;
+    }
+    .bms-cats::-webkit-scrollbar { display: none; }
+    .bms-cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 58px;
+      cursor: pointer;
+      gap: 5px;
+    }
+    .bms-cat-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      box-shadow: 0 3px 10px rgba(42,32,34,0.06);
+    }
+    .bms-cat-item span {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .bms-banners {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .bms-banners::-webkit-scrollbar { display: none; }
+    .bms-banner {
+      min-width: 88%;
+      scroll-snap-align: start;
+      border-radius: 18px;
+      padding: 18px 16px;
+      color: #FFF;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .bms-sec-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 10px;
+    }
+    .bms-sec-title h3 { font-size: 16px; color: var(--ink); }
+    .bms-sec-title a { font-size: 12px; color: var(--crimson); font-weight: 700; cursor: pointer; }
+    .bms-posters {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .bms-posters::-webkit-scrollbar { display: none; }
+    .bms-poster {
+      min-width: 132px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .bms-poster-top {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: #FFF;
+      background: linear-gradient(135deg, #B23A48, #6E1A25);
+    }
+    .bms-poster-body { padding: 10px; }
+    .bms-poster-body strong { font-size: 13px; display: block; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bms-poster-body p { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
     .nav {
       position: fixed;
       bottom: 8px;
@@ -346,7 +452,7 @@
   <div class="phone-frame">
     <!-- Clean Top App Bar -->
     <div class="status-strip">
-      <span class="mini-brand"><span class="subh">Subh</span><span class="arambh">आरंभ</span></span>
+      <span class="mini-brand"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></span>
     </div>
 
     <div id="toastBox" class="toast"></div>
@@ -354,8 +460,8 @@
     <!-- SCREEN S02: LOGIN / FAMILY CODE -->
     <div id="s02" class="screen active no-nav">
       <div style="text-align:center; padding: 14px 6px 18px;">
-        <div class="brand-logo"><span class="subh">Subh</span><span class="arambh">आरंभ</span></div>
-        <h2 style="font-size:20px; font-weight:700; margin-top:10px; color:var(--ink);">Welcome to Subhआरंभ</h2>
+        <div class="brand-logo"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></div>
+        <h2 style="font-size:20px; font-weight:700; margin-top:10px; color:var(--ink);">Welcome to Shubhआरंभ</h2>
         <p style="font-size:12.5px; color:var(--muted); margin-top:3px;">Real-time Wedding &amp; Shagun Sync for 6 Family Logins</p>
       </div>
 
@@ -381,68 +487,90 @@
       </div>
     </div>
 
-    <!-- SCREEN S06: DASHBOARD HOME -->
+    <!-- SCREEN S06: BOOKMYSHOW STYLE DASHBOARD -->
     <div id="s06" class="screen">
-      <div class="row" style="margin-bottom:12px;">
+      <!-- Top Header -->
+      <div class="bms-header">
         <div>
-          <p id="welcomeUserText" style="font-size:12px; color:var(--muted); font-weight:600;">Namaste, Pratiksha</p>
-          <div class="brand-logo" style="font-size:26px;"><span class="subh">Subh</span><span class="arambh">आरंभ</span></div>
+          <p id="welcomeUserText" style="font-size:11px; color:var(--muted); font-weight:600;">Namaste, Pratiksha</p>
+          <div class="brand-logo" style="font-size:24px;"><span class="subh">Shubh</span><span class="arambh">आरंभ</span></div>
+          <div class="bms-loc" onclick="go('s18')">Code: <span id="heroCodeBadge">SHUBH-2027</span> ▾</div>
         </div>
-        <button class="pill pill-crimson tap" style="border:none; cursor:pointer; font-weight:700;" onclick="go('s18')">⚙️ Settings</button>
-      </div>
-
-      <div class="card hero-card">
-        <div class="row" style="margin-bottom:6px;">
-          <span class="pill" style="background:rgba(255,255,255,0.18); color:#FFF;">Code: <strong id="heroCodeBadge">SHUBH-2027</strong></span>
-          <span class="tap" style="font-size:12px; text-decoration:underline; cursor:pointer;" onclick="go('s19')">Edit Details</span>
-        </div>
-        <h2 id="heroCoupleTitle" class="serif" style="color:#FFF; font-size:28px; margin:4px 0;">Bride &amp; Groom</h2>
-        <p id="heroDateVenue" style="font-size:12.5px; opacity:0.92;">16 Feb 2027 • Rajkot</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card tap" onclick="go('s07')" style="cursor:pointer;">
-          <p style="font-size:11px; color:var(--muted); font-weight:700;">CONFIRMED GUESTS</p>
-          <h3 id="dashGuestCount" style="font-size:22px; color:var(--crimson); margin:4px 0;">0 / 0</h3>
-          <span style="font-size:11px; color:var(--sage); font-weight:600;">Manage List →</span>
-        </div>
-        <div class="card tap" onclick="go('s10')" style="cursor:pointer;">
-          <p id="dashShagunLabel" style="font-size:11px; color:var(--muted); font-weight:700;">SHAGUN RECEIVED</p>
-          <h3 id="dashShagunTotal" style="font-size:22px; color:var(--sage); margin:4px 0;">₹0</h3>
-          <span style="font-size:11px; color:var(--crimson); font-weight:600;">Open Ledger →</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="del-btn tap" style="background:#FFF; color:var(--ink); border-color:var(--border); width:36px; height:36px;" onclick="go('s07')" title="Search Guests">🔍</button>
+          <button class="del-btn tap" style="background:#FFF; color:var(--crimson); border-color:var(--border); width:36px; height:36px;" onclick="go('s18')" title="Settings">⚙️</button>
         </div>
       </div>
 
-      <div class="card tap" onclick="go('s11')" style="cursor:pointer; background:var(--gold-soft); border-color:#EAD7A8;">
-        <div class="row">
-          <div>
-            <span class="pill" style="background:#FFF; color:#8A6514; margin-bottom:5px;">5-in-1 + Gallery Studio</span>
-            <h3 style="font-size:15.5px; color:var(--crimson);">Wedding E-Invites (Photo/Video)</h3>
-            <p style="font-size:12px; color:#5C4928;">Gallery se Image/Video upload karein ya live card banayein</p>
-          </div>
-          <span style="font-size:24px;">💌</span>
+      <!-- Quick Category Icons Row -->
+      <div class="bms-cats">
+        <div class="bms-cat-item tap" onclick="go('s07')"><div class="bms-cat-ico">👥</div><span>Guests</span></div>
+        <div class="bms-cat-item tap" onclick="go('s10')"><div class="bms-cat-ico">🎁</div><span>Shagun</span></div>
+        <div class="bms-cat-item tap" onclick="go('s11')"><div class="bms-cat-ico">💌</div><span>E-Invite</span></div>
+        <div class="bms-cat-item tap" onclick="go('s12')"><div class="bms-cat-ico">🪔</div><span>Events</span></div>
+        <div class="bms-cat-item tap" onclick="go('s18')"><div class="bms-cat-ico">👨‍👩‍👧</div><span>Co-Hosts</span></div>
+        <div class="bms-cat-item tap" onclick="go('s19')"><div class="bms-cat-ico">✏️</div><span>Edit</span></div>
+      </div>
+
+      <!-- Swipeable Hero Banners -->
+      <div class="bms-banners">
+        <div class="bms-banner" style="background:linear-gradient(135deg, #B23A48 0%, #6E1A25 100%);" onclick="go('s19')">
+          <span class="pill" style="background:rgba(255,255,255,0.2); color:#FFF; margin-bottom:6px;">WEDDING EVENT</span>
+          <h2 id="heroCoupleTitle" class="serif" style="color:#FFF; font-size:26px; margin:2px 0;">Bride &amp; Groom</h2>
+          <p id="heroDateVenue" style="font-size:12px; opacity:0.9;">16 Feb 2027 • Rajkot</p>
+        </div>
+
+        <div class="bms-banner" style="background:linear-gradient(135deg, #1E6F50 0%, #0E3D2B 100%);" onclick="go('s11')">
+          <span class="pill" style="background:rgba(255,255,255,0.2); color:#FFF; margin-bottom:6px;">E-INVITE STUDIO</span>
+          <h2 class="serif" style="color:#FFF; font-size:24px; margin:2px 0;">Photo &amp; Video Invites</h2>
+          <p style="font-size:12px; opacity:0.9;">Gallery se upload karein ya live card banayein →</p>
+        </div>
+
+        <div class="bms-banner" style="background:linear-gradient(135deg, #C59B27 0%, #8A6514 100%);" onclick="go('s10')">
+          <span class="pill" style="background:rgba(255,255,255,0.22); color:#FFF; margin-bottom:6px;">SHAGUN &amp; BUDGET</span>
+          <h2 id="budgetDisplayTotal" style="color:#FFF; font-size:24px; margin:2px 0;">₹18,50,000</h2>
+          <p style="font-size:12px; opacity:0.95;">Tap to open Shagun / Chandlo Ledger →</p>
         </div>
       </div>
 
-      <div class="card tap" onclick="go('s12')" style="cursor:pointer;">
-        <div class="row">
-          <div>
-            <h3 style="font-size:15px;">Events &amp; Checklists</h3>
-            <p id="dashEventsSummary" style="font-size:12px; color:var(--muted);">Tap to manage functions &amp; tasks</p>
-          </div>
-          <span id="eventCountBadge" class="pill pill-crimson">0 Events</span>
+      <!-- Compact Stats Row -->
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="card tap" onclick="go('s07')" style="cursor:pointer; padding:12px 14px; margin-bottom:0;">
+          <p style="font-size:10.5px; color:var(--muted); font-weight:700;">CONFIRMED GUESTS</p>
+          <h3 id="dashGuestCount" style="font-size:20px; color:var(--crimson); margin:2px 0;">0 / 0</h3>
+        </div>
+        <div class="card tap" onclick="go('s10')" style="cursor:pointer; padding:12px 14px; margin-bottom:0;">
+          <p id="dashShagunLabel" style="font-size:10.5px; color:var(--muted); font-weight:700;">SHAGUN RECEIVED</p>
+          <h3 id="dashShagunTotal" style="font-size:20px; color:var(--sage); margin:2px 0;">₹0</h3>
         </div>
       </div>
 
-      <div class="card">
-        <div class="row">
-          <div>
-            <p style="font-size:11px; color:var(--muted); font-weight:700;">ESTIMATED BUDGET</p>
-            <strong id="budgetDisplayTotal" style="font-size:18px; color:var(--ink);">₹18,50,000</strong>
-          </div>
-          <span id="budgetShagunOffset" class="pill pill-sage">Shagun: ₹0</span>
+      <!-- Recommended Events Poster Row -->
+      <div class="bms-sec-title">
+        <h3>Recommended Events</h3>
+        <a onclick="go('s12')">See All ›</a>
+      </div>
+      <div class="bms-posters">
+        <div class="bms-poster tap" onclick="go('s12')">
+          <div class="bms-poster-top" style="background:linear-gradient(135deg, #164A38, #0D2E22);">🌿</div>
+          <div class="bms-poster-body"><strong>Mehandi</strong><p>Day 1 • 4:00 PM</p></div>
+        </div>
+        <div class="bms-poster tap" onclick="go('s12')">
+          <div class="bms-poster-top" style="background:linear-gradient(135deg, #D99B1E, #A36A08);">🌼</div>
+          <div class="bms-poster-body"><strong>Haldi Utsav</strong><p>Day 2 • 10:00 AM</p></div>
+        </div>
+        <div class="bms-poster tap" onclick="go('s12')">
+          <div class="bms-poster-top" style="background:linear-gradient(135deg, #B23A48, #6E1A25);">🪔</div>
+          <div class="bms-poster-body"><strong>Shubh Vivah</strong><p>Day 3 • 10:30 AM</p></div>
+        </div>
+        <div class="bms-poster tap" onclick="go('s12')">
+          <div class="bms-poster-top" style="background:linear-gradient(135deg, #4A314D, #29182B);">✨</div>
+          <div class="bms-poster-body"><strong>Reception</strong><p>Dinner • 7:30 PM</p></div>
         </div>
       </div>
+      <span id="eventCountBadge" style="display:none;">0 Events</span>
+      <span id="dashEventsSummary" style="display:none;"></span>
+      <span id="budgetShagunOffset" style="display:none;"></span>
     </div>
 
     <!-- SCREEN S19: EDIT WEDDING DETAILS -->
@@ -1401,6 +1529,8 @@
 
     function renderShagun() {
       const box = document.getElementById('shagunListContainer');
+function renderShagun() {
+      const box = document.getElementById('shagunListContainer');
       if (!box) return;
       if (state.shagun.length === 0) {
         box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px; padding:24px;">No Shagun / Chandlo entries yet. Tap <strong>+ Record</strong> to save your first entry!</div>`;
@@ -1669,7 +1799,7 @@
       const cleanPhone = (f.phone || '').replace(/\D/g, '');
       const fullPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
       const msg = encodeURIComponent(
-        `Namaste *${f.full_name}* ji 🙏,\n\nAapko *Subhआरंभ* wedding app mein *${f.role || 'Co-Host'}* ke roop mein add kiya gaya hai (*${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*).\n\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
+        `Namaste *${f.full_name}* ji 🙏,\n\nAapko *Shubhआरंभ* wedding app mein *${f.role || 'Co-Host'}* ke roop mein add kiya gaya hai (*${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*).\n\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
       );
       window.open(fullPhone ? `https://wa.me/${fullPhone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
     };
@@ -1752,7 +1882,7 @@
     window.shareFamilyCodeWhatsApp = function() {
       const c = state.celebration || {};
       const msg = encodeURIComponent(
-        `🪔 *Subhआरंभ Family Login* 🪔\n\nJoin our wedding planning workspace for *${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*:\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
+        `🪔 *Shubhआरंभ Family Login* 🪔\n\nJoin our wedding planning workspace for *${c.bride_name || 'Bride'} & ${c.groom_name || 'Groom'}*:\n🔑 Family Code: *${state.familyCode}*\n🌐 Open App: https://subharambh-app.vercel.app`
       );
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     };
@@ -1775,7 +1905,7 @@
       pdf.setTextColor(255, 255, 255);
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(20);
-      pdf.text('SubhArambh - Wedding Backup Report', 14, 14);
+      pdf.text('ShubhArambh - Wedding Backup Report', 14, 14);
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(10.5);
       pdf.text(`${couple}  |  Date: ${c.wedding_date || ''}  |  Venue: ${c.city_venue || ''}`, 14, 22);
@@ -1913,7 +2043,7 @@
         });
       }
 
-      pdf.save(`SubhArambh_${state.familyCode}_Backup_Report.pdf`);
+      pdf.save(`ShubhArambh_${state.familyCode}_Backup_Report.pdf`);
       showToast('Proper formatted PDF backup downloaded!');
     };
 
@@ -1947,7 +2077,7 @@
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `SubhArambh_${state.familyCode}_Data.csv`;
+      link.download = `ShubhArambh_${state.familyCode}_Data.csv`;
       link.click();
       showToast('Excel (.CSV) file exported!');
     };
@@ -2303,7 +2433,7 @@
         pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
       });
 
-      pdf.save(`SubhArambh_${state.familyCode}_All_Invites.pdf`);
+      pdf.save(`ShubhArambh_${state.familyCode}_All_Invites.pdf`);
       showToast('All wedding invites PDF downloaded!');
     };
 
