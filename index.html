@@ -187,7 +187,6 @@
         </div>
       </div>
 
-      <!-- Skip Button at Bottom -->
       <div style="text-align:center; margin-top:10px;">
         <button class="btn tap" style="background:transparent; color:var(--muted); border:1px solid var(--border); padding:11px; font-size:13px;" onclick="skipToDashboard()">Skip for now →</button>
       </div>
@@ -565,7 +564,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
     const app = initializeApp({
@@ -578,7 +577,7 @@
     });
     const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
     const auth = getAuth(app);
-    const STORAGE_KEY = 'shubharambh_v15';
+    const STORAGE_KEY = 'shubharambh_v16';
 
     const INDIAN_LANGUAGES = [
       { code:'en', name:'English', native:'English' }, { code:'hi', name:'Hindi', native:'हिन्दी' },
@@ -638,7 +637,7 @@
     window.selectAppLanguage = (code) => { state.language = code; state.langSelected = true; saveLocalBackup(); renderLangGrid(); applyLanguage(); const f = INDIAN_LANGUAGES.find(x => x.code===code); showToast(`Language: ${f?f.native:code}`); };
     window.continueFromLanguage = () => { state.langSelected = true; saveLocalBackup(); go(state.userName ? 's06' : 's02'); };
 
-    // RELIABLE BACK ARROW & HARDWARE BACK FIX
+    // CLEAN & SMOOTH NAVIGATION (Both ← Back & Android Hardware Back)
     const navMap = { s06:'home', s19:'home', s18:'home', s20:'home', s21:'home', s22:'home', s23:'home', s07:'guests', s08:'guests', s12:'events', s13:'events', s14:'events', s10:'ledger', s15:'ledger' };
     window.go = (screenId, fromPop=false) => {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -659,15 +658,20 @@
       if (screenId==='s19') prefillWeddingForm();
       if (screenId==='s23') prefillPersonalDetails();
       updateUI();
-      document.querySelector('.phone-frame').scrollTop = 0;
+      const f = document.querySelector('.phone-frame'); if (f) f.scrollTop = 0;
     };
     window.goBack = () => {
-      if (navHistory.length > 1) { navHistory.pop(); go(navHistory[navHistory.length-1] || 's06', true); }
-      else { go('s06', true); }
+      if (navHistory.length > 1) { history.back(); }
+      else if (currentScreen !== 's06') { navHistory = ['s06']; go('s06', true); }
     };
-    window.addEventListener('popstate', () => {
-      if (['s06','s02','s00','s01'].includes(currentScreen)) return;
-      window.goBack();
+    window.addEventListener('popstate', (e) => {
+      if (navHistory.length > 1) {
+        navHistory.pop();
+        const prev = (e.state && e.state.screen) || navHistory[navHistory.length - 1] || 's06';
+        go(prev, true);
+      } else if (!['s06','s02','s00','s01'].includes(currentScreen)) {
+        go('s06', true);
+      }
     });
 
     setTimeout(() => { applyLanguage(); if (state.userName) enterDashboard(false); else if (!state.langSelected) go('s00', true); else go('s02', true); }, 1400);
@@ -716,22 +720,50 @@
       if (showPopup && !state.seenWelcome) { setTxt('popupCodeText', state.familyCode); document.getElementById('welcomeModal').classList.add('open'); state.seenWelcome = true; saveLocalBackup(); }
     }
 
+    // SAFE REAL-TIME FIREBASE SYNC (Merges local & remote so old entries aren't wiped)
     function subscribeRealtime() {
       unsubscribers.forEach(fn=>fn()); unsubscribers=[];
       const code = state.familyCode;
       try {
         unsubscribers = [
-          onSnapshot(doc(db,'celebrations',code), s=>{ if(s.exists()){ state.celebration={...state.celebration,...s.data()}; saveLocalBackup(); updateUI(); } }, ()=>{}),
-          onSnapshot(query(collection(db,'celebrations',code,'guests'),orderBy('created_at','desc')), s=>{ if(!s.empty){ state.guests=s.docs.map(d=>({id:d.id,...d.data()})); saveLocalBackup(); updateUI(); } }, ()=>{}),
-          onSnapshot(query(collection(db,'celebrations',code,'shagun_entries'),orderBy('created_at','desc')), s=>{ if(!s.empty){ state.shagun=s.docs.map(d=>({id:d.id,...d.data()})); saveLocalBackup(); updateUI(); } }, ()=>{}),
-          onSnapshot(collection(db,'celebrations',code,'events'), s=>{ if(!s.empty){ state.events=s.docs.map(d=>({id:d.id,...d.data()})); saveLocalBackup(); updateUI(); } }, ()=>{}),
-          onSnapshot(collection(db,'celebrations',code,'family_members'), s=>{ if(!s.empty){ state.family=s.docs.map(d=>({id:d.id,...d.data()})); saveLocalBackup(); updateUI(); } }, ()=>{})
+          onSnapshot(doc(db,'celebrations',code), s=>{
+            if(s.exists()){ state.celebration={...state.celebration,...s.data()}; saveLocalBackup(); updateUI(); }
+          }, ()=>{}),
+          onSnapshot(collection(db,'celebrations',code,'guests'), s=>{
+            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
+            if(remote.length>0){
+              const localOnly = state.guests.filter(g=>String(g.id).startsWith('local_'));
+              const merged = [...remote];
+              localOnly.forEach(lg=>{
+                if(!merged.some(rg=>normalizeText(rg.full_name)===normalizeText(lg.full_name)&&normalizeText(rg.function_name)===normalizeText(lg.function_name))) merged.unshift(lg);
+              });
+              state.guests = merged; saveLocalBackup(); updateUI();
+            }
+          }, ()=>{}),
+          onSnapshot(collection(db,'celebrations',code,'shagun_entries'), s=>{
+            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
+            if(remote.length>0){
+              const localOnly = state.shagun.filter(x=>String(x.id).startsWith('local_'));
+              const merged = [...remote];
+              localOnly.forEach(ls=>{
+                if(!merged.some(rs=>normalizeText(rs.guest_name)===normalizeText(ls.guest_name)&&normalizeText(rs.ceremony)===normalizeText(ls.ceremony))) merged.unshift(ls);
+              });
+              state.shagun = merged; saveLocalBackup(); updateUI();
+            }
+          }, ()=>{}),
+          onSnapshot(collection(db,'celebrations',code,'events'), s=>{
+            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
+            if(remote.length>0){ state.events=remote; saveLocalBackup(); updateUI(); }
+          }, ()=>{}),
+          onSnapshot(collection(db,'celebrations',code,'family_members'), s=>{
+            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
+            if(remote.length>0){ state.family=remote; saveLocalBackup(); updateUI(); }
+          }, ()=>{})
         ];
         getDoc(doc(db,'celebrations',code)).then(sn=>{ if(!sn.exists()) setDoc(doc(db,'celebrations',code),{...state.celebration,created_at:serverTimestamp()}).catch(()=>{}); }).catch(()=>{});
       } catch(e){}
     }
 
-    // ADMIN PERSONAL DETAILS
     function prefillPersonalDetails() {
       document.getElementById('pdName').value = state.userName || '';
       document.getElementById('pdPhone').value = state.userPhone || '';
@@ -813,18 +845,19 @@
       const list=state.guests.filter(g=>(g.full_name||'').toLowerCase().includes(q)||(g.function_name||'').toLowerCase().includes(q));
       box.innerHTML=list.length?list.map(g=>`<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar">${(g.full_name||'G').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.full_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${g.function_name||''}</p><p style="font-size:11px;color:var(--muted);">${g.member_count||1} Guests • ${g.family_side||''}</p></div></div><div style="display:flex;gap:6px;"><span class="pill ${g.rsvp_status==='Confirmed'?'pill-sage':'pill-gold'} tap" style="cursor:pointer;" onclick="toggleGuestRsvp('${g.id}','${g.rsvp_status}')">${g.rsvp_status}</span><button class="del-btn tap" onclick="deleteGuestFromDB('${g.id}')">🗑️</button></div></div>`).join(''):`<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No guests yet.</div>`;
     };
-    window.addGuestToDB = () => {
+    window.addGuestToDB = async () => {
       const name=document.getElementById('newGuestName').value.trim(); if(!name) return showToast('Enter name');
       const phone=document.getElementById('newGuestPhone').value.trim(), fnName=document.getElementById('newGuestFunction').value||'Wedding / Mandap', count=Number(document.getElementById('newGuestCount').value)||1;
       const ex=state.guests.find(g=>normalizeText(g.function_name)===normalizeText(fnName)&&(normalizeText(g.full_name)===normalizeText(name)||(phone&&g.phone&&phone.replace(/\D/g,'')===g.phone.replace(/\D/g,''))));
-      if(ex && confirm(`${ex.full_name} (${ex.member_count}) pehle se ${fnName} mein hain.\nOK = Merge\nCancel = Alag add`)){
+      if(ex && confirm(`${ex.full_name} (${ex.member_count}) pehle se ${fnName} mein hain.\nOK = Merge karein\nCancel = Alag add karein`)){
         ex.member_count=Number(ex.member_count||1)+count; saveLocalBackup(); updateUI();
-        if(!String(ex.id).startsWith('local_')) updateDoc(doc(db,'celebrations',state.familyCode,'guests',ex.id),{member_count:ex.member_count}).catch(()=>{});
+        if(!String(ex.id).startsWith('local_')) await updateDoc(doc(db,'celebrations',state.familyCode,'guests',ex.id),{member_count:ex.member_count}).catch(()=>{});
         showToast(`Merged! Total ${ex.member_count}`); go('s07'); return;
       }
-      const g={id:'local_'+Date.now(),full_name:name,phone,function_name:fnName,family_side:document.getElementById('newGuestSide').value,member_count:count,relation:document.getElementById('newGuestRelation').value.trim(),rsvp_status:document.getElementById('newGuestRsvp').value,invite_status:'Not Sent',created_at:new Date().toISOString()};
-      state.guests.unshift(g); saveLocalBackup(); addDoc(collection(db,'celebrations',state.familyCode,'guests'),{...g,created_at:serverTimestamp()}).catch(()=>{});
-      document.getElementById('newGuestName').value=''; showToast('Guest added!'); go('s07');
+      const gData={full_name:name,phone,function_name:fnName,family_side:document.getElementById('newGuestSide').value,member_count:count,relation:document.getElementById('newGuestRelation').value.trim(),rsvp_status:document.getElementById('newGuestRsvp').value,invite_status:'Not Sent',created_at:new Date().toISOString()};
+      try { const ref = await addDoc(collection(db,'celebrations',state.familyCode,'guests'),{...gData,created_at:serverTimestamp()}); state.guests.unshift({id:ref.id,...gData}); }
+      catch(e) { state.guests.unshift({id:'local_'+Date.now(),...gData}); }
+      saveLocalBackup(); document.getElementById('newGuestName').value=''; showToast('Guest added!'); go('s07');
     };
     window.toggleGuestRsvp = (id,cur)=>{
       const next=cur==='Confirmed'?'Pending':'Confirmed'; const g=state.guests.find(x=>x.id===id); if(g) g.rsvp_status=next;
@@ -841,18 +874,19 @@
       const box=document.getElementById('shagunListContainer'); if(!box) return;
       box.innerHTML=state.shagun.length?state.shagun.map(s=>`<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar avatar-gold">${(s.guest_name||'S').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;">${s.guest_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${s.ceremony||''} • ${s.custom_tag||'Shagun'}</p><p style="font-size:11px;color:var(--muted);">${s.shagun_type||''} ${s.gift_note?'• '+s.gift_note:''}</p></div></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--sage);">₹${Number(s.amount||0).toLocaleString('en-IN')}</strong><button class="del-btn tap" onclick="deleteShagunFromDB('${s.id}')">🗑️</button></div></div>`).join(''):`<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No entries yet.</div>`;
     }
-    window.saveShagunToDB = () => {
+    window.saveShagunToDB = async () => {
       const name=document.getElementById('shagunGuestName').value.trim(), amt=Number(document.getElementById('shagunAmount').value)||0, cer=document.getElementById('shagunCeremony').value||'Wedding / Mandap';
       if(!name) return showToast('Enter guest name');
       const ex=state.shagun.find(s=>normalizeText(s.guest_name)===normalizeText(name)&&normalizeText(s.ceremony)===normalizeText(cer));
-      if(ex && confirm(`${name} ki ₹${ex.amount} entry pehle se ${cer} mein hai.\nOK = Merge\nCancel = Alag save`)){
+      if(ex && confirm(`${name} ki ₹${ex.amount} entry pehle se ${cer} mein hai.\nOK = Merge karein\nCancel = Alag save karein`)){
         ex.amount=Number(ex.amount||0)+amt; saveLocalBackup(); updateUI();
-        if(!String(ex.id).startsWith('local_')) updateDoc(doc(db,'celebrations',state.familyCode,'shagun_entries',ex.id),{amount:ex.amount}).catch(()=>{});
+        if(!String(ex.id).startsWith('local_')) await updateDoc(doc(db,'celebrations',state.familyCode,'shagun_entries',ex.id),{amount:ex.amount}).catch(()=>{});
         showToast(`Merged! Total ₹${ex.amount}`); go('s10'); return;
       }
-      const s={id:'local_'+Date.now(),guest_name:name,ceremony:cer,amount:amt,shagun_type:document.getElementById('shagunType').value,custom_tag:document.getElementById('shagunCustomTag').value.trim()||'Shagun',family_side:document.getElementById('shagunSide').value,gift_note:document.getElementById('shagunNote').value.trim(),created_at:new Date().toISOString()};
-      state.shagun.unshift(s); saveLocalBackup(); addDoc(collection(db,'celebrations',state.familyCode,'shagun_entries'),{...s,created_at:serverTimestamp()}).catch(()=>{});
-      document.getElementById('shagunGuestName').value=''; document.getElementById('shagunAmount').value=''; showToast('Saved!'); go('s10');
+      const sData={guest_name:name,ceremony:cer,amount:amt,shagun_type:document.getElementById('shagunType').value,custom_tag:document.getElementById('shagunCustomTag').value.trim()||'Shagun',family_side:document.getElementById('shagunSide').value,gift_note:document.getElementById('shagunNote').value.trim(),created_at:new Date().toISOString()};
+      try { const ref = await addDoc(collection(db,'celebrations',state.familyCode,'shagun_entries'),{...sData,created_at:serverTimestamp()}); state.shagun.unshift({id:ref.id,...sData}); }
+      catch(e) { state.shagun.unshift({id:'local_'+Date.now(),...sData}); }
+      saveLocalBackup(); document.getElementById('shagunGuestName').value=''; document.getElementById('shagunAmount').value=''; showToast('Saved!'); go('s10');
     };
     window.deleteShagunFromDB = (id)=>{
       if(!confirm('Delete entry?')) return;
@@ -864,11 +898,12 @@
       const box=document.getElementById('eventsListContainer'); if(!box) return;
       box.innerHTML=state.events.map(ev=>{ const l=ev.checklist||[]; return `<div class="card row"><div class="tap" style="flex:1;cursor:pointer;" onclick="openEventChecklist('${ev.id}')"><span class="pill pill-gold" style="margin-bottom:4px;">${ev.day_tag||''} • ${ev.time||''}</span><h3 style="font-size:15px;color:var(--crimson);">${ev.title}</h3><p style="font-size:11.5px;color:var(--muted);">${ev.venue||''}</p><span style="font-size:11px;color:var(--sage);font-weight:600;">${l.filter(i=>i.done).length}/${l.length} Tasks Done →</span></div><button class="del-btn tap" onclick="deleteEventFromDB('${ev.id}')">🗑️</button></div>`; }).join('');
     }
-    window.addEventToDB = () => {
+    window.addEventToDB = async () => {
       const t=document.getElementById('newEventTitle').value.trim(); if(!t) return showToast('Enter event name');
-      const ev={id:'local_'+Date.now(),title:t,day_tag:document.getElementById('newEventDay').value,time:document.getElementById('newEventTime').value.trim(),venue:document.getElementById('newEventVenue').value.trim(),theme:document.getElementById('newEventTheme').value.trim(),checklist:[]};
-      state.events.push(ev); saveLocalBackup(); addDoc(collection(db,'celebrations',state.familyCode,'events'),{...ev,created_at:serverTimestamp()}).catch(()=>{});
-      document.getElementById('newEventTitle').value=''; showToast('Event added!'); go('s12');
+      const evData={title:t,day_tag:document.getElementById('newEventDay').value,time:document.getElementById('newEventTime').value.trim(),venue:document.getElementById('newEventVenue').value.trim(),theme:document.getElementById('newEventTheme').value.trim(),checklist:[]};
+      try { const ref = await addDoc(collection(db,'celebrations',state.familyCode,'events'),{...evData,created_at:serverTimestamp()}); state.events.push({id:ref.id,...evData}); }
+      catch(e) { state.events.push({id:'local_'+Date.now(),...evData}); }
+      saveLocalBackup(); document.getElementById('newEventTitle').value=''; showToast('Event added!'); go('s12');
     };
     window.deleteEventFromDB = (id)=>{
       if(!confirm('Delete event?')) return;
@@ -913,12 +948,14 @@
       showToast('Updated!');
     };
     window.sendFamilyInviteWhatsApp = (id)=>{ const f=state.family.find(m=>m.id===id); if(!f) return; const p=(f.phone||'').replace(/\D/g,''), fp=p.length===10?'91'+p:p; window.open(fp?`https://wa.me/${fp}?text=${encodeURIComponent(`Namaste *${f.full_name}* ji 🙏,\nAapko *Shubhआरंभ* app mein *${f.role}* add kiya gaya hai.\n🔑 Family Code: *${state.familyCode}*\n🌐 https://subharambh-app.vercel.app`)}`:`https://wa.me/?text=${encodeURIComponent(state.familyCode)}`,'_blank'); };
-    window.addFamilyMemberToDB = ()=>{
+    window.addFamilyMemberToDB = async ()=>{
       if(state.family.length>=6) return showToast('Max 6 logins!');
       const n=document.getElementById('famName').value.trim(), p=document.getElementById('famPhone').value.trim(); if(!n||!p) return showToast('Enter name & mobile');
-      const nf={id:'local_'+Date.now(),full_name:n,phone:p,role:document.getElementById('famRole').value,relation:document.getElementById('famRelation').value.trim()};
+      const nfData={full_name:n,phone:p,role:document.getElementById('famRole').value,relation:document.getElementById('famRelation').value.trim()};
+      let nf;
+      try { const ref = await addDoc(collection(db,'celebrations',state.familyCode,'family_members'),{...nfData,created_at:serverTimestamp()}); nf={id:ref.id,...nfData}; }
+      catch(e) { nf={id:'local_'+Date.now(),...nfData}; }
       state.family.push(nf); saveLocalBackup(); updateUI();
-      addDoc(collection(db,'celebrations',state.familyCode,'family_members'),{...nf,created_at:serverTimestamp()}).catch(()=>{});
       document.getElementById('famName').value=''; document.getElementById('famPhone').value=''; sendFamilyInviteWhatsApp(nf.id);
     };
     window.deleteFamilyMemberFromDB = (id)=>{
@@ -951,7 +988,7 @@
       const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+r.map(x=>x.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'})); a.download=`ShubhArambh_${state.familyCode}.csv`; a.click();
     };
 
-    const MEDIA_DB='shubharambh_media_v15'; let upFile=null, upUrl='';
+    const MEDIA_DB='shubharambh_media_v16'; let upFile=null, upUrl='';
     function openMDB(){ return new Promise((res,rej)=>{ const rq=indexedDB.open(MEDIA_DB,1); rq.onupgradeneeded=e=>e.target.result.createObjectStore('inv'); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
     function showMediaPreview(file){
       if(!file) return; upFile=file; if(upUrl) URL.revokeObjectURL(upUrl); upUrl=URL.createObjectURL(file);
