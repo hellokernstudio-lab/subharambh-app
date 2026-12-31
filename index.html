@@ -151,7 +151,7 @@
       <button class="btn btn-primary tap" style="margin-top:16px;" onclick="continueFromLanguage()">Continue →</button>
     </div>
 
-    <!-- S02: FRONT LOGIN (GOOGLE / APPLE / OTP + SKIP AT BOTTOM) -->
+    <!-- S02: FRONT LOGIN -->
     <div id="s02" class="screen">
       <div class="row" style="margin-bottom:6px;">
         <button class="pill pill-gold tap" style="border:none; cursor:pointer;" onclick="go('s00')">🌐 Language</button>
@@ -242,14 +242,10 @@
       <h2>Personal Details</h2>
       <p class="sub">Apna naam, email aur mobile number yahan update karein</p>
       <div class="card">
-        <label>Full Name</label>
-        <input id="pdName" type="text" placeholder="e.g. Pratiksha Geraiya" />
-        <label>Mobile Number</label>
-        <input id="pdPhone" type="tel" placeholder="9825012345" />
-        <label>Email ID</label>
-        <input id="pdEmail" type="email" placeholder="name@gmail.com" />
-        <label>Role / Relation</label>
-        <input id="pdRole" type="text" placeholder="e.g. Admin / Sister of Bride" />
+        <label>Full Name</label><input id="pdName" type="text" placeholder="e.g. Pratiksha Geraiya" />
+        <label>Mobile Number</label><input id="pdPhone" type="tel" placeholder="9825012345" />
+        <label>Email ID</label><input id="pdEmail" type="email" placeholder="name@gmail.com" />
+        <label>Role / Relation</label><input id="pdRole" type="text" placeholder="e.g. Admin / Sister of Bride" />
         <button class="btn btn-primary tap" style="margin-top:16px;" onclick="saveAdminPersonalDetails()">Save Personal Details</button>
       </div>
     </div>
@@ -461,7 +457,7 @@
           <span style="color:var(--muted); font-size:18px;">›</span>
         </div>
         <div class="row tap" style="padding:13px 2px; cursor:pointer;" onclick="go('s22')">
-          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:19px;">⚙️</span><div><strong style="font-size:14px; display:block;">App Settings</strong><span style="font-size:11px; color:var(--muted);">Language, Account, Logout</span></div></div>
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:19px;">⚙️</span><div><strong style="font-size:14px; display:block;">App Settings</strong><span style="font-size:11px; color:var(--muted);">Notifications, Language, Account</span></div></div>
           <span style="color:var(--muted); font-size:18px;">›</span>
         </div>
       </div>
@@ -503,8 +499,12 @@
 
     <!-- S22: APP SETTINGS -->
     <div id="s22" class="screen">
-      <h2>App Settings</h2><p class="sub">Language, connected account &amp; session</p>
+      <h2>App Settings</h2><p class="sub">Notifications, language, connected account &amp; session</p>
       <div class="card" style="padding:6px 14px;">
+        <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="enablePrettyNotifications()">
+          <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">🔔</span><strong style="font-size:14px;">Enable Notifications</strong></div>
+          <span style="color:var(--muted); font-size:18px;">›</span>
+        </div>
         <div class="row tap" style="padding:13px 2px; border-bottom:1px solid var(--border); cursor:pointer;" onclick="go('s00')">
           <div style="display:flex; gap:12px; align-items:center;"><span style="font-size:18px;">🌐</span><strong style="font-size:14px;">Change Language</strong></div>
           <span style="color:var(--muted); font-size:18px;">›</span>
@@ -570,6 +570,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
     import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-messaging.js";
 
     const app = initializeApp({
       apiKey: "AIzaSyCAdjHAnAAwD9uhxzuNvp_vRHGMvqq0UxI",
@@ -582,6 +583,34 @@
     const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
     const auth = getAuth(app);
     const STORAGE_KEY = 'shubharambh_v16';
+
+    // PRETTY PUSH NOTIFICATIONS (WITH YOUR VAPID KEY)
+    window.enablePrettyNotifications = async () => {
+      if (!('Notification' in window)) return showToast('Notifications not supported on this browser');
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return showToast('Notification permission denied');
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const messaging = getMessaging(app);
+        const token = await getToken(messaging, {
+          vapidKey: 'BHBrbpa8TKeNutGKqsQ58B425iKOJNs3oUjm6QUjbCCbw9Qv4M_OMIx-1m9MaI-PyBfmX86J1RtWQTJo6wqF86k',
+          serviceWorkerRegistration: reg
+        });
+        if (token) {
+          await setDoc(doc(db, 'celebrations', state.familyCode, 'fcm_tokens', token), {
+            user: state.userName || 'Host',
+            created_at: serverTimestamp()
+          }).catch(() => {});
+        }
+        reg.showNotification('Namaste! 🪔', {
+          body: 'Shubhआरंभ notifications ON ho gayi hain. Ab koi update miss nahi hoga!',
+          icon: './icon-192.png'
+        });
+        showToast('Notifications ON!');
+      } catch (e) {
+        showToast('Check sw.js & HTTPS connection');
+      }
+    };
 
     const INDIAN_LANGUAGES = [
       { code:'en', name:'English', native:'English' }, { code:'hi', name:'Hindi', native:'हिन्दी' },
@@ -641,7 +670,6 @@
     window.selectAppLanguage = (code) => { state.language = code; state.langSelected = true; saveLocalBackup(); renderLangGrid(); applyLanguage(); const f = INDIAN_LANGUAGES.find(x => x.code===code); showToast(`Language: ${f?f.native:code}`); };
     window.continueFromLanguage = () => { state.langSelected = true; saveLocalBackup(); go(state.userName ? 's06' : 's02'); };
 
-    // CLEAN & SMOOTH NAVIGATION (Both ← Back & Android Hardware Back)
     const navMap = { s06:'home', s19:'home', s18:'home', s20:'home', s21:'home', s22:'home', s23:'home', s07:'guests', s08:'guests', s12:'events', s13:'events', s14:'events', s10:'ledger', s15:'ledger' };
     window.go = (screenId, fromPop=false) => {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -680,7 +708,6 @@
 
     setTimeout(() => { applyLanguage(); if (state.userName) enterDashboard(false); else if (!state.langSelected) go('s00', true); else go('s02', true); }, 1400);
 
-    // OTP LOGIN
     let generatedOtp = '';
     window.requestDemoOtp = () => {
       const contact = document.getElementById('loginContact').value.trim();
@@ -724,48 +751,83 @@
       if (showPopup && !state.seenWelcome) { setTxt('popupCodeText', state.familyCode); document.getElementById('welcomeModal').classList.add('open'); state.seenWelcome = true; saveLocalBackup(); }
     }
 
-    // SAFE REAL-TIME FIREBASE SYNC (Merges local & remote so old entries aren't wiped)
+  // Helper: Free Auto Notification (No Blaze Plan Needed)
+    async function notifyLocal(title, body) {
+      showToast(`${title} ${body}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          reg.showNotification(title, {
+            body,
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            vibrate: [120, 60, 120]
+          });
+        } catch (e) {}
+      }
+    }
+
     function subscribeRealtime() {
-      unsubscribers.forEach(fn=>fn()); unsubscribers=[];
+      unsubscribers.forEach(fn => fn()); unsubscribers = [];
       const code = state.familyCode;
+      let initGuests = true, initShagun = true;
+
       try {
         unsubscribers = [
-          onSnapshot(doc(db,'celebrations',code), s=>{
-            if(s.exists()){ state.celebration={...state.celebration,...s.data()}; saveLocalBackup(); updateUI(); }
-          }, ()=>{}),
-          onSnapshot(collection(db,'celebrations',code,'guests'), s=>{
-            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
-            if(remote.length>0){
-              const localOnly = state.guests.filter(g=>String(g.id).startsWith('local_'));
+          onSnapshot(doc(db, 'celebrations', code), s => {
+            if (s.exists()) { state.celebration = { ...state.celebration, ...s.data() }; saveLocalBackup(); updateUI(); }
+          }, () => {}),
+          onSnapshot(collection(db, 'celebrations', code, 'guests'), s => {
+            const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (remote.length > 0) {
+              if (!initGuests) {
+                s.docChanges().forEach(ch => {
+                  if (ch.type === 'added') {
+                    const g = ch.doc.data();
+                    notifyLocal('Family Update! 👥', `${g.full_name || 'Naya guest'} (${g.function_name || 'Wedding'}) list mein add hua hai!`);
+                  }
+                });
+              }
+              const localOnly = state.guests.filter(g => String(g.id).startsWith('local_'));
               const merged = [...remote];
-              localOnly.forEach(lg=>{
-                if(!merged.some(rg=>normalizeText(rg.full_name)===normalizeText(lg.full_name)&&normalizeText(rg.function_name)===normalizeText(lg.function_name))) merged.unshift(lg);
+              localOnly.forEach(lg => {
+                if (!merged.some(rg => normalizeText(rg.full_name) === normalizeText(lg.full_name) && normalizeText(rg.function_name) === normalizeText(lg.function_name))) merged.unshift(lg);
               });
               state.guests = merged; saveLocalBackup(); updateUI();
             }
-          }, ()=>{}),
-          onSnapshot(collection(db,'celebrations',code,'shagun_entries'), s=>{
-            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
-            if(remote.length>0){
-              const localOnly = state.shagun.filter(x=>String(x.id).startsWith('local_'));
+            initGuests = false;
+          }, () => {}),
+          onSnapshot(collection(db, 'celebrations', code, 'shagun_entries'), s => {
+            const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (remote.length > 0) {
+              if (!initShagun) {
+                s.docChanges().forEach(ch => {
+                  if (ch.type === 'added') {
+                    const sh = ch.doc.data();
+                    notifyLocal('Shagun Mubarak! 🎁', `${sh.guest_name || 'Guest'} ki taraf se ₹${Number(sh.amount || 0).toLocaleString('en-IN')} (${sh.ceremony || 'Shagun'}) add hua!`);
+                  }
+                });
+              }
+              const localOnly = state.shagun.filter(x => String(x.id).startsWith('local_'));
               const merged = [...remote];
-              localOnly.forEach(ls=>{
-                if(!merged.some(rs=>normalizeText(rs.guest_name)===normalizeText(ls.guest_name)&&normalizeText(rs.ceremony)===normalizeText(ls.ceremony))) merged.unshift(ls);
+              localOnly.forEach(ls => {
+                if (!merged.some(rs => normalizeText(rs.guest_name) === normalizeText(ls.guest_name) && normalizeText(rs.ceremony) === normalizeText(ls.ceremony))) merged.unshift(ls);
               });
               state.shagun = merged; saveLocalBackup(); updateUI();
             }
-          }, ()=>{}),
-          onSnapshot(collection(db,'celebrations',code,'events'), s=>{
-            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
-            if(remote.length>0){ state.events=remote; saveLocalBackup(); updateUI(); }
-          }, ()=>{}),
-          onSnapshot(collection(db,'celebrations',code,'family_members'), s=>{
-            const remote = s.docs.map(d=>({id:d.id,...d.data()}));
-            if(remote.length>0){ state.family=remote; saveLocalBackup(); updateUI(); }
-          }, ()=>{})
+            initShagun = false;
+          }, () => {}),
+          onSnapshot(collection(db, 'celebrations', code, 'events'), s => {
+            const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (remote.length > 0) { state.events = remote; saveLocalBackup(); updateUI(); }
+          }, () => {}),
+          onSnapshot(collection(db, 'celebrations', code, 'family_members'), s => {
+            const remote = s.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (remote.length > 0) { state.family = remote; saveLocalBackup(); updateUI(); }
+          }, () => {})
         ];
-        getDoc(doc(db,'celebrations',code)).then(sn=>{ if(!sn.exists()) setDoc(doc(db,'celebrations',code),{...state.celebration,created_at:serverTimestamp()}).catch(()=>{}); }).catch(()=>{});
-      } catch(e){}
+        getDoc(doc(db, 'celebrations', code)).then(sn => { if (!sn.exists()) setDoc(doc(db, 'celebrations', code), { ...state.celebration, created_at: serverTimestamp() }).catch(() => {}); }).catch(() => {});
+      } catch (e) {}
     }
 
     function prefillPersonalDetails() {
@@ -853,7 +915,9 @@
       const name=document.getElementById('newGuestName').value.trim(); if(!name) return showToast('Enter name');
       const phone=document.getElementById('newGuestPhone').value.trim(), fnName=document.getElementById('newGuestFunction').value||'Wedding / Mandap', count=Number(document.getElementById('newGuestCount').value)||1;
       const ex=state.guests.find(g=>normalizeText(g.function_name)===normalizeText(fnName)&&(normalizeText(g.full_name)===normalizeText(name)||(phone&&g.phone&&phone.replace(/\D/g,'')===g.phone.replace(/\D/g,''))));
-      if(ex && confirm(`${ex.full_name} (${ex.member_count}) pehle se ${fnName} mein hain.\nOK = Merge karein\nCancel = Alag add karein`)){
+      if(ex){
+        const doMerge=confirm(`${ex.full_name} (${ex.member_count}) pehle se ${fnName} mein hain.\n\nOK = Merge karein\nCancel = Cancel karein (Save mat karein)`);
+        if(!doMerge){ showToast('Entry cancel kar di gayi!'); return; }
         ex.member_count=Number(ex.member_count||1)+count; saveLocalBackup(); updateUI();
         if(!String(ex.id).startsWith('local_')) await updateDoc(doc(db,'celebrations',state.familyCode,'guests',ex.id),{member_count:ex.member_count}).catch(()=>{});
         showToast(`Merged! Total ${ex.member_count}`); go('s07'); return;
@@ -878,59 +942,21 @@
       const box=document.getElementById('shagunListContainer'); if(!box) return;
       box.innerHTML=state.shagun.length?state.shagun.map(s=>`<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar avatar-gold">${(s.guest_name||'S').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;">${s.guest_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${s.ceremony||''} • ${s.custom_tag||'Shagun'}</p><p style="font-size:11px;color:var(--muted);">${s.shagun_type||''} ${s.gift_note?'• '+s.gift_note:''}</p></div></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--sage);">₹${Number(s.amount||0).toLocaleString('en-IN')}</strong><button class="del-btn tap" onclick="deleteShagunFromDB('${s.id}')">🗑️</button></div></div>`).join(''):`<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No entries yet.</div>`;
     }
-   window.saveShagunToDB = async () => {
-      const name = document.getElementById('shagunGuestName').value.trim();
-      const amt = Number(document.getElementById('shagunAmount').value) || 0;
-      const cer = document.getElementById('shagunCeremony').value || 'Wedding / Mandap';
-      if (!name) return showToast('Enter guest name');
-
-      const ex = state.shagun.find(
-        s => normalizeText(s.guest_name) === normalizeText(name) &&
-             normalizeText(s.ceremony) === normalizeText(cer)
-      );
-
-      if (ex) {
-        const doMerge = confirm(
-          `${name} ki ₹${ex.amount} entry pehle se ${cer} mein hai.\n\nOK = Purani entry mein Merge karein (Total ₹${Number(ex.amount) + amt})\nCancel = Cancel karein (Save mat karein)`
-        );
-        if (!doMerge) {
-          showToast('Entry cancel kar di gayi!');
-          return;
-        }
-        ex.amount = Number(ex.amount || 0) + amt;
-        saveLocalBackup();
-        updateUI();
-        if (!String(ex.id).startsWith('local_')) {
-          await updateDoc(doc(db, 'celebrations', state.familyCode, 'shagun_entries', ex.id), { amount: ex.amount }).catch(() => {});
-        }
-        showToast(`Merged! Total ₹${ex.amount}`);
-        document.getElementById('shagunGuestName').value = '';
-        document.getElementById('shagunAmount').value = '';
-        go('s10');
-        return;
+    window.saveShagunToDB = async () => {
+      const name=document.getElementById('shagunGuestName').value.trim(), amt=Number(document.getElementById('shagunAmount').value)||0, cer=document.getElementById('shagunCeremony').value||'Wedding / Mandap';
+      if(!name) return showToast('Enter guest name');
+      const ex=state.shagun.find(s=>normalizeText(s.guest_name)===normalizeText(name)&&normalizeText(s.ceremony)===normalizeText(cer));
+      if(ex){
+        const doMerge=confirm(`${name} ki ₹${ex.amount} entry pehle se ${cer} mein hai.\n\nOK = Purani entry mein Merge karein (Total ₹${Number(ex.amount)+amt})\nCancel = Cancel karein (Save mat karein)`);
+        if(!doMerge){ showToast('Entry cancel kar di gayi!'); return; }
+        ex.amount=Number(ex.amount||0)+amt; saveLocalBackup(); updateUI();
+        if(!String(ex.id).startsWith('local_')) await updateDoc(doc(db,'celebrations',state.familyCode,'shagun_entries',ex.id),{amount:ex.amount}).catch(()=>{});
+        showToast(`Merged! Total ₹${ex.amount}`); document.getElementById('shagunGuestName').value=''; document.getElementById('shagunAmount').value=''; go('s10'); return;
       }
-
-      const sData = {
-        guest_name: name,
-        ceremony: cer,
-        amount: amt,
-        shagun_type: document.getElementById('shagunType').value,
-        custom_tag: document.getElementById('shagunCustomTag').value.trim() || 'Shagun',
-        family_side: document.getElementById('shagunSide').value,
-        gift_note: document.getElementById('shagunNote').value.trim(),
-        created_at: new Date().toISOString()
-      };
-      try {
-        const ref = await addDoc(collection(db, 'celebrations', state.familyCode, 'shagun_entries'), { ...sData, created_at: serverTimestamp() });
-        state.shagun.unshift({ id: ref.id, ...sData });
-      } catch (e) {
-        state.shagun.unshift({ id: 'local_' + Date.now(), ...sData });
-      }
-      saveLocalBackup();
-      document.getElementById('shagunGuestName').value = '';
-      document.getElementById('shagunAmount').value = '';
-      showToast('Saved!');
-      go('s10');
+      const sData={guest_name:name,ceremony:cer,amount:amt,shagun_type:document.getElementById('shagunType').value,custom_tag:document.getElementById('shagunCustomTag').value.trim()||'Shagun',family_side:document.getElementById('shagunSide').value,gift_note:document.getElementById('shagunNote').value.trim(),created_at:new Date().toISOString()};
+      try { const ref = await addDoc(collection(db,'celebrations',state.familyCode,'shagun_entries'),{...sData,created_at:serverTimestamp()}); state.shagun.unshift({id:ref.id,...sData}); }
+      catch(e) { state.shagun.unshift({id:'local_'+Date.now(),...sData}); }
+      saveLocalBackup(); document.getElementById('shagunGuestName').value=''; document.getElementById('shagunAmount').value=''; showToast('Saved!'); go('s10');
     };
     window.deleteShagunFromDB = (id)=>{
       if(!confirm('Delete entry?')) return;
