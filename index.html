@@ -878,19 +878,59 @@
       const box=document.getElementById('shagunListContainer'); if(!box) return;
       box.innerHTML=state.shagun.length?state.shagun.map(s=>`<div class="card row"><div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;"><div class="avatar avatar-gold">${(s.guest_name||'S').slice(0,2).toUpperCase()}</div><div style="overflow:hidden;"><strong style="font-size:14px;">${s.guest_name}</strong><p style="font-size:11px;color:var(--crimson);font-weight:600;">${s.ceremony||''} • ${s.custom_tag||'Shagun'}</p><p style="font-size:11px;color:var(--muted);">${s.shagun_type||''} ${s.gift_note?'• '+s.gift_note:''}</p></div></div><div style="display:flex;gap:8px;align-items:center;"><strong style="color:var(--sage);">₹${Number(s.amount||0).toLocaleString('en-IN')}</strong><button class="del-btn tap" onclick="deleteShagunFromDB('${s.id}')">🗑️</button></div></div>`).join(''):`<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No entries yet.</div>`;
     }
-    window.saveShagunToDB = async () => {
-      const name=document.getElementById('shagunGuestName').value.trim(), amt=Number(document.getElementById('shagunAmount').value)||0, cer=document.getElementById('shagunCeremony').value||'Wedding / Mandap';
-      if(!name) return showToast('Enter guest name');
-      const ex=state.shagun.find(s=>normalizeText(s.guest_name)===normalizeText(name)&&normalizeText(s.ceremony)===normalizeText(cer));
-      if(ex && confirm(`${name} ki ₹${ex.amount} entry pehle se ${cer} mein hai.\nOK = Merge karein\nCancel = Alag save karein`)){
-        ex.amount=Number(ex.amount||0)+amt; saveLocalBackup(); updateUI();
-        if(!String(ex.id).startsWith('local_')) await updateDoc(doc(db,'celebrations',state.familyCode,'shagun_entries',ex.id),{amount:ex.amount}).catch(()=>{});
-        showToast(`Merged! Total ₹${ex.amount}`); go('s10'); return;
+   window.saveShagunToDB = async () => {
+      const name = document.getElementById('shagunGuestName').value.trim();
+      const amt = Number(document.getElementById('shagunAmount').value) || 0;
+      const cer = document.getElementById('shagunCeremony').value || 'Wedding / Mandap';
+      if (!name) return showToast('Enter guest name');
+
+      const ex = state.shagun.find(
+        s => normalizeText(s.guest_name) === normalizeText(name) &&
+             normalizeText(s.ceremony) === normalizeText(cer)
+      );
+
+      if (ex) {
+        const doMerge = confirm(
+          `${name} ki ₹${ex.amount} entry pehle se ${cer} mein hai.\n\nOK = Purani entry mein Merge karein (Total ₹${Number(ex.amount) + amt})\nCancel = Cancel karein (Save mat karein)`
+        );
+        if (!doMerge) {
+          showToast('Entry cancel kar di gayi!');
+          return;
+        }
+        ex.amount = Number(ex.amount || 0) + amt;
+        saveLocalBackup();
+        updateUI();
+        if (!String(ex.id).startsWith('local_')) {
+          await updateDoc(doc(db, 'celebrations', state.familyCode, 'shagun_entries', ex.id), { amount: ex.amount }).catch(() => {});
+        }
+        showToast(`Merged! Total ₹${ex.amount}`);
+        document.getElementById('shagunGuestName').value = '';
+        document.getElementById('shagunAmount').value = '';
+        go('s10');
+        return;
       }
-      const sData={guest_name:name,ceremony:cer,amount:amt,shagun_type:document.getElementById('shagunType').value,custom_tag:document.getElementById('shagunCustomTag').value.trim()||'Shagun',family_side:document.getElementById('shagunSide').value,gift_note:document.getElementById('shagunNote').value.trim(),created_at:new Date().toISOString()};
-      try { const ref = await addDoc(collection(db,'celebrations',state.familyCode,'shagun_entries'),{...sData,created_at:serverTimestamp()}); state.shagun.unshift({id:ref.id,...sData}); }
-      catch(e) { state.shagun.unshift({id:'local_'+Date.now(),...sData}); }
-      saveLocalBackup(); document.getElementById('shagunGuestName').value=''; document.getElementById('shagunAmount').value=''; showToast('Saved!'); go('s10');
+
+      const sData = {
+        guest_name: name,
+        ceremony: cer,
+        amount: amt,
+        shagun_type: document.getElementById('shagunType').value,
+        custom_tag: document.getElementById('shagunCustomTag').value.trim() || 'Shagun',
+        family_side: document.getElementById('shagunSide').value,
+        gift_note: document.getElementById('shagunNote').value.trim(),
+        created_at: new Date().toISOString()
+      };
+      try {
+        const ref = await addDoc(collection(db, 'celebrations', state.familyCode, 'shagun_entries'), { ...sData, created_at: serverTimestamp() });
+        state.shagun.unshift({ id: ref.id, ...sData });
+      } catch (e) {
+        state.shagun.unshift({ id: 'local_' + Date.now(), ...sData });
+      }
+      saveLocalBackup();
+      document.getElementById('shagunGuestName').value = '';
+      document.getElementById('shagunAmount').value = '';
+      showToast('Saved!');
+      go('s10');
     };
     window.deleteShagunFromDB = (id)=>{
       if(!confirm('Delete entry?')) return;
