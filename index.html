@@ -291,7 +291,7 @@
           <div><label>Members</label><input id="newGuestCount" type="number" value="2" min="1" /></div>
         </div>
         <label>Relation / Group</label><input id="newGuestRelation" type="text" placeholder="e.g. Mama, Office, Rajkot" />
-        <label>RSVP Status</label><select id="newGuestRsvp"><option value="Confirmed">Confirmed</option><option value="Pending">Pending</option></select>
+        <label>RSVP Status</label><select id="newGuestRsvp"><option value="Pending">Pending</option><option value="Confirmed">Confirmed</option></select>
         <button class="btn btn-primary tap" style="margin-top:16px;" onclick="addGuestToDB()">Save Guest</button>
       </div>
     </div>
@@ -1115,7 +1115,23 @@
       pdf.save(`ShubhArambh_${state.familyCode}_Invites.pdf`); showToast('All Invites PDF saved!');
     };
     window.shareEditedCardWhatsApp = ()=>{ const c=state.ceremonyCards[state.activeCeremonyKey]; window.open(`https://wa.me/?text=${encodeURIComponent(`🪔 *${c.title}*\n*${c.couple}*\n📅 ${c.date}\n📍 ${c.venue}\n_${c.note}_`)}`,'_blank'); };
-    function renderInviteChecklist(){ const box=document.getElementById('inviteChecklistContainer'); if(!box) return; box.innerHTML=state.guests.map(g=>`<div class="card row"><div><strong style="font-size:13.5px;">${g.full_name}</strong><p style="font-size:11px;color:var(--muted);">${g.phone||'No phone'}</p></div><button class="btn ${g.invite_status==='Sent'?'btn-sage':'btn-outline'} tap" style="width:auto;padding:7px 12px;font-size:12px;" onclick="sendWhatsAppToGuest('${g.id}','${(g.full_name||'').replace(/'/g,'')}','${g.phone||''}')">${g.invite_status==='Sent'?'✓ Sent':'📲 Send'}</button></div>`).join(''); }
+   function renderInviteChecklist() {
+   const box = document.getElementById('inviteChecklistContainer');
+   if (!box) return;
+   box.innerHTML = state.guests.map(g => {
+     const isSent = g.invite_status === 'Sent';
+     return `<div class="card row">
+       <div>
+         <strong style="font-size:13.5px;">${g.full_name}</strong>
+         <p style="font-size:11px;color:var(--muted);">${g.phone || 'No phone'}</p>
+       </div>
+       <div style="display:flex;gap:6px;align-items:center;">
+         <span class="pill ${isSent ? 'pill-sage' : 'pill-gold'}">${isSent ? '✓ Sent' : 'Not Sent'}</span>
+         <button class="btn ${isSent ? 'btn-outline' : 'btn-primary'} tap" style="width:auto;padding:6px 11px;font-size:11.5px;" onclick="sendWhatsAppToGuest('${g.id}','${(g.full_name || '').replace(/'/g, '')}','${g.phone || ''}')">${isSent ? 'Resend' : '📲 Send'}</button>
+       </div>
+     </div>`;
+   }).join('');
+ }
     window.sendWhatsAppToGuest = (id,name,phone)=>{
       const g=state.guests.find(x=>x.id===id); if(g) g.invite_status='Sent'; saveLocalBackup(); renderInviteChecklist();
       if(!String(id).startsWith('local_')) updateDoc(doc(db,'celebrations',state.familyCode,'guests',id),{invite_status:'Sent'}).catch(()=>{});
